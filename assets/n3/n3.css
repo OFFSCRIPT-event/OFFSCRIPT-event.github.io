@@ -1,0 +1,88 @@
+/* OFFSCRIPT night 3 – Christmas Night: chrome ornament on a fir branch, deep green, gold, red chrome. */
+@font-face { font-family: "Playfair N3"; src: url("playfair.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Great Vibes N3"; src: url("greatvibes.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Space Mono N3"; src: url("spacemono-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --fir: #0B2A1F;
+  --fir-deep: #061A13;
+  --gold: #D6B46A;
+  --warm: #F6EFE3;
+  --red: #C8202A;
+  --pad: max(18px, env(safe-area-inset-left, 0px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--fir-deep); -webkit-text-size-adjust: 100%; }
+body { background: radial-gradient(120% 70% at 50% 0%, var(--fir) 0%, var(--fir-deep) 70%) fixed; color: var(--warm);
+  font-family: "Playfair N3", Georgia, serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.mono { font-family: "Space Mono N3", ui-monospace, monospace; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.script { font-family: "Great Vibes N3", cursive; font-weight: 400; color: var(--gold); text-transform: none; }
+
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* hero: the key visual itself, then countdown and ticket button */
+.hero { position: relative; }
+.hero picture img { width: 100%; height: auto; max-height: 100svh; object-fit: cover; object-position: center top; }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(transparent, var(--fir-deep)); pointer-events: none; }
+.intro { max-width: 760px; margin: 0 auto; padding: 8px var(--pad) 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+.meta { font-size: clamp(12px, 3.3vw, 14px); color: var(--gold); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; padding: 18px 32px; border-radius: 999px;
+  background: linear-gradient(180deg, #F1D99A 0%, var(--gold) 55%, #A9843F 100%); color: var(--fir-deep);
+  font: 700 18px/1 "Space Mono N3", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 10px 30px rgba(214, 180, 106, .18); transition: transform .15s; }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+.btn.ghost { background: transparent; color: var(--gold); border: 2px solid var(--gold); box-shadow: none; }
+
+.cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 3vw, 22px); width: min(100%, 520px); }
+.cd div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cd b { font-weight: 700; font-size: clamp(40px, 12vw, 76px); line-height: 1; font-variant-numeric: lining-nums tabular-nums;
+  background: linear-gradient(180deg, #FFCDC4 0%, #E8403A 30%, #A81218 52%, #400408 56%, #F66056 62%, #A81218 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cd span { font-size: 11px; letter-spacing: .2em; color: var(--gold); }
+.state { display: none; font-size: clamp(56px, 16vw, 110px); line-height: 1; }
+.hero-wrap.live .cd, .hero-wrap.over .cd { display: none; }
+.hero-wrap.live .tonight, .hero-wrap.over .thanks { display: block; }
+
+/* sections */
+main { padding: 0 var(--pad); }
+section { max-width: 760px; margin: 0 auto; padding: clamp(56px, 11vw, 96px) 0; text-align: center; }
+.label { font-size: 13px; color: var(--gold); margin-bottom: 26px; letter-spacing: .3em; }
+.rule { width: 70px; height: 1px; background: var(--gold); opacity: .6; margin: 0 auto 26px; }
+
+.ladder { list-style: none; display: grid; gap: 8px; text-align: left; }
+.ladder li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 20px; border-bottom: 1px solid rgba(214, 180, 106, .25); }
+.ladder .name { font-size: clamp(24px, 6.5vw, 36px); font-weight: 700; line-height: 1.05; }
+.ladder .status { font-size: 12px; white-space: nowrap; color: var(--gold); }
+.ladder li.live { background: linear-gradient(180deg, #F1D99A, var(--gold) 60%, #B48E46); color: var(--fir-deep); border-bottom-color: transparent; border-radius: 6px; }
+.ladder li.live .status { color: var(--fir-deep); }
+.ladder li.soon { color: rgba(246, 239, 227, .55); }
+.ladder li.sold { color: rgba(246, 239, 227, .45); }
+.ladder li.sold::after { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 4px; margin-top: -2px; background: var(--red); border-radius: 2px; }
+.note { margin: 22px 0 26px; font-size: 13px; color: var(--warm); opacity: .85; }
+
+.artists { font-size: clamp(34px, 9vw, 64px); font-weight: 700; line-height: 1.05; display: flex; flex-wrap: wrap; justify-content: center; column-gap: .35em; }
+.artists .amp { font-family: "Great Vibes N3", cursive; font-weight: 400; color: var(--gold); }
+.genres { margin-top: 18px; font-size: 13px; color: var(--gold); }
+
+.loc .big { font-size: clamp(50px, 14vw, 100px); font-weight: 700; line-height: .95; }
+.loc .addr { margin: 18px 0 26px; font-size: 14px; line-height: 1.6; }
+.lewis { width: 150px; margin: 30px auto 0; opacity: .9; }
+
+.wa { border: 1px solid rgba(214, 180, 106, .35); border-radius: 14px; padding: 40px 22px; margin-top: 10px; }
+.wa .script { font-size: clamp(40px, 11vw, 64px); line-height: 1; margin-bottom: 12px; }
+
+.archive { display: flex; justify-content: space-between; align-items: center; max-width: 760px; margin: 0 auto; padding: 26px 0;
+  border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); font-size: clamp(36px, 10vw, 72px); font-weight: 700; color: var(--gold); }
+.archive span:last-child { transition: transform .2s; }
+.archive:hover span:last-child { transform: translateX(8px); }
+
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; max-width: 760px; margin: 0 auto;
+  padding: 40px var(--pad) calc(40px + env(safe-area-inset-bottom)); font-size: 12px; }
+footer a:hover { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .btn, .archive span { transition: none; } }
