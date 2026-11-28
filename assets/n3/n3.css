@@ -28,7 +28,7 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .hero { position: relative; }
 .hero picture img { width: 100%; height: auto; max-height: 100svh; object-fit: cover; object-position: center top; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(transparent, var(--fir-deep)); pointer-events: none; }
-.intro { max-width: 760px; margin: 0 auto; padding: 8px var(--pad) 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+.intro { max-width: 900px; margin: 0 auto; padding: 8px var(--pad) 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
 .meta { font-size: clamp(12px, 3.3vw, 14px); color: var(--gold); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; padding: 18px 32px; border-radius: 999px;
@@ -39,12 +39,12 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .btn:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .btn.ghost { background: transparent; color: var(--gold); border: 2px solid var(--gold); box-shadow: none; }
 
-.cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 3vw, 22px); width: min(100%, 520px); }
+.cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 2.5vw, 28px); width: min(100%, 760px); margin: 6px 0 4px; }
 .cd div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.cd b { font-weight: 700; font-size: clamp(40px, 12vw, 76px); line-height: 1; font-variant-numeric: lining-nums tabular-nums;
+.cd b { font-weight: 700; font-size: clamp(58px, 18vw, 132px); line-height: .95; filter: drop-shadow(0 6px 18px rgba(200, 32, 42, .25)); font-variant-numeric: lining-nums tabular-nums;
   background: linear-gradient(180deg, #FFCDC4 0%, #E8403A 30%, #A81218 52%, #400408 56%, #F66056 62%, #A81218 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cd span { font-size: 11px; letter-spacing: .2em; color: var(--gold); }
+.cd span { font-size: clamp(11px, 2.8vw, 14px); letter-spacing: .25em; color: var(--gold); }
 .state { display: none; font-size: clamp(56px, 16vw, 110px); line-height: 1; }
 .hero-wrap.live .cd, .hero-wrap.over .cd { display: none; }
 .hero-wrap.live .tonight, .hero-wrap.over .thanks { display: block; }
