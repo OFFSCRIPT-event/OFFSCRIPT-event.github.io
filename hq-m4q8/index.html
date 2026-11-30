@@ -159,11 +159,11 @@ const WD = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA'];
 
 let PIN = store.get('hqPin', ''), ROLE = store.get('hqRole', ''), TAB = store.get('hqTab', 'heute');
 let NIGHTS = store.get('hqNights', []), NIGHT = store.get('hqNight', ''), DOOR = store.get('hqDoor', null), PLAN = store.get('hqPlan', []);
-let QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
+let LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
 
 // ---------- Helpers ----------
 async function api(fn, ...args) {
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
   try {
     const r = await fetch(EXEC_URL, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, pin: PIN, args }) });
     const j = await r.json();
@@ -217,15 +217,15 @@ function start() {
 async function refresh(full) {
   if (busy) return; busy = true;
   try {
-    if (full || !NIGHTS.length) NIGHTS = await api('getNights');
+    if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
     if (!NIGHT || !NIGHTS.find(n => n.id === NIGHT)) { const n = nightNow(); NIGHT = n ? n.id : ''; }
+    if (ROLE === 'admin' && (full || TAB !== 'tuer')) { PLAN = await api('getPlan'); render(); }
     await flush();
     DOOR = await api('getState', NIGHT);
-    if (ROLE === 'admin' && (full || TAB !== 'tuer')) PLAN = await api('getPlan');
-    ONLINE = true; saveAll();
+    ONLINE = true; LOADING = false; saveAll();
   } catch (e) {
     if (e.server && e.message === 'PIN') return logout();
-    ONLINE = false;
+    ONLINE = false; LOADING = false;
   } finally { busy = false; render(); }
 }
 
@@ -270,6 +270,7 @@ function render() {
 function syncPill() {
   const n = QUEUE.length;
   if (n) return '<span class="pill gl wait"><span class="dot"></span>' + n + ' WARTEN</span>';
+  if (LOADING) return '<span class="pill gl wait"><span class="dot"></span>LÄDT</span>';
   return ONLINE ? '<span class="pill gl"><span class="dot"></span>SYNC</span>' : '<span class="pill gl off"><span class="dot"></span>OFFLINE</span>';
 }
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === TAB) return; haptic(); TAB = b.dataset.t; store.set('hqTab', TAB); window.scrollTo(0, 0); render(); if (TAB !== 'tuer') refresh(false); });
@@ -291,15 +292,14 @@ function vHeute() {
   const card = n ? '<div class="cd" style="background:radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--a1) 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, var(--a2) 0%, #060807 100%);border-color:color-mix(in srgb, var(--a1) 45%, transparent)">' +
       '<div class="k" style="letter-spacing:.3em;color:var(--a1)">' + n.name.toUpperCase().split('').map(c => c === ' ' ? '\u00a0\u00a0' : esc(c)).join(' ') + '</div><div class="row2"><div style="display:flex;gap:6px">' + digits + '</div>' +
       (days ? '<div style="padding-bottom:4px"><div class="D" style="font-size:28px">' + (days === 1 ? 'TAG' : 'TAGE') + '</div><div style="font-size:11px;font-weight:700;line-height:1.4;margin-top:4px;color:color-mix(in srgb, var(--a1) 70%, #fff)">' + wd(n.date) + ' ' + dd(n.date) + '.<br>' + esc(n.venue).toUpperCase() + '</div></div>' : '') + '</div></div>'
-    : '<div class="cd gl"><div class="k">NÄCHSTE NACHT</div><div class="empty" style="text-align:left;padding:10px 0 0">Noch keine Nacht eingetragen. In der Tabelle OFFSCRIPT HQ › Nächte.</div></div>';
-  const list = upcoming(3);
+    : '<div class="cd gl"><div class="k">NÄCHSTE NACHT</div><div class="empty" style="text-align:left;padding:10px 0 0">' + (LOADING ? 'Lädt …' : 'Noch keine Nacht eingetragen. In der Tabelle OFFSCRIPT HQ › Nächte.') + '</div></div>';
+  const list = upcoming(5);
   return '<div class="top"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:128px;height:62px"></div>' + syncPill() + '</div>' + card +
     '<div class="grid3"><div class="gl stat"><div class="k">PLAN</div><div class="v">' + done + '<span>/' + PLAN.length + '</span></div></div>' +
     '<div class="gl stat"><div class="k">TICKETS</div><div class="v">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
     '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + people.filter(p => p.type === 'GUEST').length + '</div></div></div>' +
     '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>NÄCHSTE POSTS</span><span>STATUS</span></div>' +
-    (list.length ? boardRows(list) : '<div class="empty">Nichts geplant. Im Plan mit + POST anlegen.</div>') + '</div>' +
-    '<button class="btnT" data-act="logout">ABMELDEN</button>';
+    (list.length ? boardRows(list) : '<div class="empty">' + (LOADING ? 'Lädt …' : 'Nichts geplant. Im Plan mit + POST anlegen.') + '</div>') + '</div>';
 }
 const style = document.createElement('style');
 style.textContent = '.gt{background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--a1) 85%,#fff) 40%,color-mix(in srgb,var(--a1) 55%,#000) 52%,color-mix(in srgb,var(--a1) 35%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}';
@@ -364,7 +364,7 @@ function vPlan() {
   });
   nights.filter(n => n.date > lastEnd && n.date >= t).forEach(n => { html += nightCard(n); });
   if (undated.length) html += '<div class="lbl"><span>OHNE DATUM</span><span>' + undated.filter(p => p.done).length + '/' + undated.length + '</span></div><div class="gl panel">' + undated.map(row).join('') + '</div>';
-  if (!posts.length) html += '<div class="gl panel"><div class="empty">Keine Posts. Mit + POST anlegen.</div></div>';
+  if (!posts.length) html += '<div class="gl panel"><div class="empty">' + (LOADING ? 'Lädt …' : 'Keine Posts. Mit + POST anlegen.') + '</div></div>';
   return html + '<div class="hint">Läuft durchgehend weiter. Alles wird in deiner Tabelle OFFSCRIPT HQ › Plan gespeichert.</div>';
 }
 
@@ -385,7 +385,8 @@ function vGaeste() {
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>CREATOR</span><span>' + creators.filter(c => /zugesagt/i.test(c.status)).length + ' ZUGESAGT</span></div>' +
     (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : '<div class="empty" style="padding:12px 16px">Noch keine Creator.</div>') +
     '<button class="btnT" data-act="newguest" style="border-top:1px solid var(--line);color:#fff">+ GAST ODER CREATOR</button></div>' +
-    '<div class="hint">Status antippen: offen › zugesagt › abgesagt. Ältere Nächte über den Schalter oben.</div>';
+    '<div class="hint">Status antippen: offen › zugesagt › abgesagt. Ältere Nächte über den Schalter oben.</div>' +
+    '<button class="btnT" data-act="logout" style="margin-top:12px">ABMELDEN</button>';
   return html;
 }
 
