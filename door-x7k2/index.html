@@ -124,7 +124,7 @@
       radial-gradient(35% 28% at 90% 25%, rgba(255,120,160,.16), transparent 70%),
       radial-gradient(45% 35% at 50% 95%, rgba(80,200,190,.14), transparent 70%), var(--bg);
     filter:blur(10px); }
-  .glass, .stat, .list, .seg, .search input, .sheet, .toast, .pin input {
+  .glass, .stat, .list, .seg, .search input, .sheet, .toast, .pin input, .plock input {
     background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)) !important;
     -webkit-backdrop-filter:blur(28px) saturate(170%); backdrop-filter:blur(28px) saturate(170%);
     border:1px solid rgba(255,255,255,.12) !important;
@@ -221,7 +221,7 @@
   <div class="seg tabs"><button onclick="showDoor()">Tür</button><button class="on">Plan</button></div>
   <div id="planLock" class="plock">
     <p>Plan-Code eingeben</p>
-    <input id="planIn" type="password" inputmode="numeric" maxlength="8" placeholder="Code" autocomplete="off">
+    <input id="planIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="······" autocomplete="off">
     <button class="btn primary" onclick="openPlan(false)">Öffnen</button>
     <div id="planErr" class="err"></div>
   </div>
@@ -440,9 +440,11 @@ function showDoor() {
 }
 async function openPlan(auto) {
   const code = document.getElementById('planIn').value.trim(); if (!code) return;
+  document.getElementById('planErr').textContent = auto ? '' : 'Öffnet …';
   try {
     PLAN = await decryptPlan(code);
     store.set('osPlanCode', code);
+    document.getElementById('planErr').textContent = '';
     document.getElementById('planLock').style.display = 'none';
     document.getElementById('planBody').style.display = 'block';
     renderPlan(); if (!auto) haptic('success');
@@ -492,6 +494,7 @@ function toggleDone(id) {
   store.set('osPlanDone', JSON.stringify(m)); haptic(m[id] ? 'success' : undefined); closeSheet(); renderPlan();
 }
 document.getElementById('planIn').addEventListener('keydown', e => { if (e.key === 'Enter') openPlan(false); });
+document.getElementById('planIn').addEventListener('input', e => { document.getElementById('planErr').textContent = ''; if (e.target.value.trim().length === 6) openPlan(false); });
 
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') login(false); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN) refresh(); });
