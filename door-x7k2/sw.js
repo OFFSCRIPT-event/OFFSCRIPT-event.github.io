@@ -1,6 +1,6 @@
 // OFFSCRIPT Door: the app shell is cached so the app opens instantly; it updates itself in the background.
 // Only same-origin files are handled. The guest list data (Apps Script) always goes to the network.
-const CACHE = 'door-v1';
+const CACHE = 'door-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
