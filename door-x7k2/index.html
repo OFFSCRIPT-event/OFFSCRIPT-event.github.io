@@ -138,6 +138,36 @@
   .scrim { background:rgba(0,0,0,.35) !important; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   .btn.primary { background:linear-gradient(180deg,#FFFFFF,#E6E6EA) !important; box-shadow:inset 0 1px 0 #fff, 0 6px 18px rgba(0,0,0,.35); }
   .bar { background:rgba(255,255,255,.10) !important; }
+
+  /* plan */
+  .tabs { margin:0 0 18px; }
+  .ptop { display:flex; align-items:center; justify-content:space-between; margin:6px 0 18px; }
+  .plock { max-width:320px; margin:18vh auto 0; text-align:center; }
+  .plock p { color:var(--sub); font-size:14px; margin:0 0 22px; }
+  .plock input { width:100%; text-align:center; font:inherit; font-size:26px; letter-spacing:.4em; padding:14px; border-radius:14px; border:0; color:var(--text); outline:none; margin-bottom:12px; }
+  .link { font:inherit; font-size:14px; font-weight:600; background:none; border:0; color:var(--sub); padding:10px; margin-top:10px; }
+  .h2 { font-size:13px; font-weight:600; color:var(--sub); margin:26px 4px 8px; }
+  .next { padding:16px; border-radius:var(--r); }
+  .next .k { font-size:12px; color:var(--sub); font-weight:500; }
+  .next .t { font-size:22px; font-weight:700; letter-spacing:-.01em; margin-top:6px; }
+  .next .d { font-size:14px; color:var(--sub); margin-top:6px; line-height:1.4; }
+  .day { width:52px; flex:none; font-size:12px; font-weight:600; color:var(--sub); line-height:1.25; }
+  .pip { width:9px; height:9px; flex:none; border-radius:50%; }
+  .k-event { background:#D6B46A; } .k-brand { background:#F5F5F7; } .k-door { background:#9AA7FF; } .k-night { background:#FF453A; }
+  .row.done .name { color:var(--faint); text-decoration:line-through; }
+  .row.done .check { background:var(--ok); border-color:var(--ok); }
+  .row.now { box-shadow:inset 3px 0 0 #D6B46A; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin:4px 4px 0; font-size:12px; color:var(--sub); }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .card { margin-top:10px; border-radius:var(--r); overflow:hidden; }
+  .card summary { list-style:none; cursor:pointer; padding:14px 16px; font-size:16px; font-weight:600; display:flex; justify-content:space-between; }
+  .card summary::-webkit-details-marker { display:none; }
+  .card summary::after { content:"+"; color:var(--sub); font-weight:500; }
+  .card[open] summary::after { content:"–"; }
+  .card ul { margin:0; padding:0 16px 14px 32px; color:#D1D1D6; font-size:15px; line-height:1.45; }
+  .card li { margin-top:6px; }
+  .sh-detail { font-size:16px; line-height:1.45; color:#D1D1D6; margin:0 0 14px; }
+  .tag { display:inline-block; font-size:13px; color:var(--sub); margin:0 0 16px; }
 </style>
 </head>
 <body>
@@ -147,6 +177,7 @@
   <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
   <button class="btn primary" onclick="login(false)">Weiter</button>
   <div id="pinErr" class="err"></div>
+  <button class="link" onclick="showPlan()">Plan öffnen</button>
 </div>
 
 <div id="app" class="wrap" style="display:none">
@@ -154,6 +185,8 @@
     <div class="brand">OFFSCRIPT<em>Gästeliste</em></div>
     <div class="live" id="live"><span class="dot"></span><span id="sync">live</span></div>
   </div>
+
+  <div class="seg tabs" id="tabsA"><button class="on">Tür</button><button onclick="showPlan()">Plan</button></div>
 
   <div class="stats">
     <div class="stat"><div class="lbl">Friendslist</div><div class="num" id="nList">0<span>/0</span></div><div class="bar"><i id="bList"></i></div></div>
@@ -178,6 +211,21 @@
   </div>
 
   <div id="list" class="list"></div>
+</div>
+
+
+<div id="planView" class="wrap" style="display:none">
+  <div class="ptop">
+    <div class="brand">OFFSCRIPT<em>Plan</em></div>
+  </div>
+  <div class="seg tabs"><button onclick="showDoor()">Tür</button><button class="on">Plan</button></div>
+  <div id="planLock" class="plock">
+    <p>Plan-Code eingeben</p>
+    <input id="planIn" type="password" inputmode="numeric" maxlength="8" placeholder="Code" autocomplete="off">
+    <button class="btn primary" onclick="openPlan(false)">Öffnen</button>
+    <div id="planErr" class="err"></div>
+  </div>
+  <div id="planBody" style="display:none"></div>
 </div>
 
 <div id="scrim" class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
@@ -364,6 +412,86 @@ function doUndo(id) {
   view(); toast('Rückgängig gemacht');
   send(id, 'undo', 'undo', [id], '');
 }
+
+
+// ---- Plan: content is encrypted, only the plan code opens it ----
+const PLAN_BLOB = {"s": "YrydLvuHfe1ZY+yOSx5GOA==", "i": "y4yYcX7J/4D3JgX4", "c": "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"};
+const NIGHT = new Date(2026, 11, 25);
+let PLAN = null;
+function b64(x) { return Uint8Array.from(atob(x), c => c.charCodeAt(0)); }
+async function decryptPlan(code) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(PLAN_BLOB.s), iterations: 200000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(PLAN_BLOB.i) }, key, b64(PLAN_BLOB.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function showPlan() {
+  haptic();
+  ['pinView', 'app'].forEach(i => document.getElementById(i).style.display = 'none');
+  document.getElementById('planView').style.display = 'block';
+  window.scrollTo(0, 0);
+  if (!PLAN) { const c = store.get('osPlanCode'); if (c) { document.getElementById('planIn').value = c; openPlan(true); } }
+}
+function showDoor() {
+  haptic();
+  document.getElementById('planView').style.display = 'none';
+  document.getElementById(timer ? 'app' : 'pinView').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+async function openPlan(auto) {
+  const code = document.getElementById('planIn').value.trim(); if (!code) return;
+  try {
+    PLAN = await decryptPlan(code);
+    store.set('osPlanCode', code);
+    document.getElementById('planLock').style.display = 'none';
+    document.getElementById('planBody').style.display = 'block';
+    renderPlan(); if (!auto) haptic('success');
+  } catch (e) {
+    store.del('osPlanCode');
+    if (!auto) { document.getElementById('planErr').textContent = 'Code stimmt nicht'; haptic('error'); }
+  }
+}
+function doneMap() { try { return JSON.parse(store.get('osPlanDone') || '{}'); } catch (e) { return {}; } }
+function allItems() { return PLAN.weeks.flatMap(w => w.items); }
+function dt(it) { return it.date ? new Date(it.date + 'T12:00:00') : null; }
+const KIND = { event: 'Event', brand: 'Brand', door: 'Türchen', night: 'Die Nacht' };
+function renderPlan() {
+  const done = doneMap(), items = allItems();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((NIGHT - today) / 864e5);
+  const nDone = items.filter(i => done[i.id]).length;
+  const next = items.find(i => !done[i.id] && dt(i) && dt(i) >= today) || items.find(i => !done[i.id]);
+  let h = '<div class="stats">' +
+    '<div class="stat"><div class="lbl">Christmas Night</div><div class="num">' + (days > 0 ? days + '<span> Tage</span>' : days === 0 ? 'Heute' : 'Vorbei') + '</div></div>' +
+    '<div class="stat"><div class="lbl">Erledigt</div><div class="num">' + nDone + '<span>/' + items.length + '</span></div><div class="bar"><i style="width:' + (nDone / items.length * 100) + '%"></i></div></div></div>';
+  if (next) h += '<div class="next glass" onclick="planTap(\'' + next.id + '\')"><div class="k">Als Nächstes · ' + esc(next.day) + (next.time ? ' · ' + esc(next.time) : '') + '</div><div class="t">' + esc(next.title) + '</div><div class="d">' + esc(next.detail) + '</div></div>';
+  h += '<div class="legend">' + Object.keys(KIND).map(k => '<span><i class="pip k-' + k + '"></i>' + KIND[k] + '</span>').join('') + '</div>';
+  PLAN.weeks.forEach(w => {
+    h += '<div class="h2">' + esc(w.label) + '</div><div class="list">' + w.items.map(i =>
+      '<div class="row' + (done[i.id] ? ' done' : '') + (next && next.id === i.id ? ' now' : '') + '" onclick="planTap(\'' + i.id + '\')">' +
+        '<div class="day">' + esc(i.day).replace(' ', '<br>') + '</div><i class="pip k-' + i.kind + '"></i>' +
+        '<div class="info"><div class="name">' + esc(i.title) + '</div><div class="meta">' + KIND[i.kind] + (i.cta ? ' · ' + esc(i.cta) : '') + '</div></div>' +
+        '<div class="check">' + (done[i.id] ? CHECK : '') + '</div></div>').join('') + '</div>';
+  });
+  h += '<div class="h2">Details</div>' + PLAN.cards.map(c => '<details class="card glass"><summary>' + esc(c.title) + '</summary><ul>' + c.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></details>').join('');
+  h += '<div class="h2">Check vor jedem Post</div><div class="list" id="chk">' + PLAN.check.map((c, n) =>
+    '<div class="row" onclick="this.classList.toggle(\'done\');this.querySelector(\'.check\').innerHTML=this.classList.contains(\'done\')?CHECK:\'\';haptic()"><div class="info"><div class="name" style="white-space:normal">' + esc(c) + '</div></div><div class="check"></div></div>').join('') + '</div>';
+  h += '<div class="h2">Offen</div><div class="list">' + PLAN.open.map(o => '<div class="row"><div class="info"><div class="name" style="white-space:normal">' + esc(o) + '</div></div></div>').join('') + '</div>';
+  document.getElementById('planBody').innerHTML = h;
+}
+function planTap(id) {
+  const i = allItems().find(x => x.id === id); if (!i) return;
+  haptic(); const d = doneMap()[id];
+  openSheet('<div class="sh-name">' + esc(i.title) + '</div><div class="tag">' + esc(i.day) + (i.time ? ' · ' + esc(i.time) : '') + ' · ' + KIND[i.kind] + (i.cta ? ' · Handlung: ' + esc(i.cta) : '') + '</div>' +
+    '<p class="sh-detail">' + esc(i.detail) + '</p>' +
+    '<button class="btn ' + (d ? 'danger' : 'primary') + '" onclick="toggleDone(\'' + id + '\')">' + (d ? 'Wieder offen' : 'Erledigt') + '</button>' +
+    '<button class="btn text" onclick="closeSheet()">Schließen</button>');
+}
+function toggleDone(id) {
+  const m = doneMap(); if (m[id]) delete m[id]; else m[id] = 1;
+  store.set('osPlanDone', JSON.stringify(m)); haptic(m[id] ? 'success' : undefined); closeSheet(); renderPlan();
+}
+document.getElementById('planIn').addEventListener('keydown', e => { if (e.key === 'Enter') openPlan(false); });
 
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') login(false); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN) refresh(); });
