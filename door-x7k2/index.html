@@ -174,7 +174,7 @@
 <div id="pinView" class="pin">
   <span class="brand">OFFSCRIPT</span>
   <p>Gästeliste</p>
-  <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+  <input id="pinIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off">
   <button class="btn primary" onclick="login(false)">Weiter</button>
   <div id="pinErr" class="err"></div>
   <button class="link" onclick="showPlan()">Plan öffnen</button>
@@ -297,9 +297,11 @@ function showApp() {
 async function login(auto) {
   PIN = document.getElementById('pinIn').value.trim();
   if (!PIN) return;
+  if (!auto) document.getElementById('pinErr').textContent = 'Prüft …';
   if (auto) { const c = store.get('osState'); if (c) { try { raw = JSON.parse(c); view(); showApp(); stamp(null); } catch (e) {} } }
   try {
     const s = await api('getState');
+    document.getElementById('pinErr').textContent = '';
     store.set('osPin', PIN); setState(s); showApp(); stamp(true);
     if (!auto) haptic('success');
   } catch (e) {
@@ -497,6 +499,7 @@ document.getElementById('planIn').addEventListener('keydown', e => { if (e.key =
 document.getElementById('planIn').addEventListener('input', e => { document.getElementById('planErr').textContent = ''; if (e.target.value.trim().length === 6) openPlan(false); });
 
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') login(false); });
+document.getElementById('pinIn').addEventListener('input', () => { document.getElementById('pinErr').textContent = ''; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN) refresh(); });
 (() => { const saved = store.get('osPin'); if (saved) { document.getElementById('pinIn').value = saved; login(true); } })();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
