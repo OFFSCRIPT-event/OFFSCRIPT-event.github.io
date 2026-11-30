@@ -237,6 +237,12 @@ async function flush() {
     try {
       const r = op.fn === 'checkIn' ? await api('checkIn', op.id, op.name, op.type, '', op.plus, op.night) : await api('undo', op.id, op.night);
       if (r && r.ok === false && !r.dup && op.fn === 'checkIn') toast(r.msg || 'Nicht möglich', false);
+      if (DOOR && (DOOR.night || NIGHT) === op.night) {   // keep the change visible until the next refresh
+        DOOR.checks = DOOR.checks || {}; DOOR.walkins = DOOR.walkins || [];
+        if (op.fn === 'checkIn') { if (!DOOR.checks[op.id]) { const e = { id: op.id, name: op.name, type: op.type, time: op.time, plus: op.plus || 0 }; DOOR.checks[op.id] = e; if (op.type === 'FULL') DOOR.walkins.push(e); } }
+        else { delete DOOR.checks[op.id]; DOOR.walkins = DOOR.walkins.filter(w => w.id !== op.id); }
+        store.set('hqDoor', DOOR);
+      }
       QUEUE.shift(); store.set('hqQueue', QUEUE); ONLINE = true;
     } catch (e) { ONLINE = false; break; }
   }
@@ -289,7 +295,7 @@ function vHeute() {
   const list = upcoming(3);
   return '<div class="top"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:128px;height:62px"></div>' + syncPill() + '</div>' + card +
     '<div class="grid3"><div class="gl stat"><div class="k">PLAN</div><div class="v">' + done + '<span>/' + PLAN.length + '</span></div></div>' +
-    '<div class="gl stat"><div class="k">FRIENDS</div><div class="v">' + people.filter(p => p.type === 'LIST').length + '</div></div>' +
+    '<div class="gl stat"><div class="k">TICKETS</div><div class="v">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
     '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + people.filter(p => p.type === 'GUEST').length + '</div></div></div>' +
     '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>NÄCHSTE POSTS</span><span>STATUS</span></div>' +
     (list.length ? boardRows(list) : '<div class="empty">Nichts geplant. Im Plan mit + POST anlegen.</div>') + '</div>' +
@@ -301,7 +307,7 @@ document.head.appendChild(style);
 
 function vTuer() {
   const d = doorView(), c = d.checks, people = d.people || [];
-  const fr = people.filter(p => p.type === 'LIST'), gu = people.filter(p => p.type === 'GUEST');
+  const fr = people.filter(p => p.type !== 'GUEST'), gu = people.filter(p => p.type === 'GUEST');
   const plus = x => 1 + (Number(x.plus) || 0);
   const inside = Object.values(c).reduce((s, x) => s + plus(x), 0);
   const frIn = fr.filter(p => c[p.id]).length, guIn = gu.filter(p => c[p.id]).length;
@@ -315,16 +321,16 @@ function vTuer() {
   const open = base.filter(r => !r.chk), inn = base.filter(r => r.chk);
   let rows = F === 'open' ? open : F === 'in' ? inn : base;
   rows.sort((a, b) => a.name.localeCompare(b.name, 'de'));
-  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.plus ? ' · +' + r.plus : '') + (r.chk ? ' · ' + esc(r.chk.time) : '');
+  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.plus ? ' · +' + r.plus : '') + (r.chk ? ' · ' + esc(r.chk.time) : '');
   const list = rows.length ? rows.map(r => '<button class="guest' + (r.chk ? ' in' : '') + (r.chk && r.chk.pend ? ' pend' : '') + '" data-g="' + esc(r.id) + '"><div style="flex:1"><div class="n">' + esc(r.name) + '</div><div class="meta">' + sub(r) + '</div></div><div class="chk' + (r.chk ? ' on' : '') + '">' + (r.chk ? CHECK('#0e0e0e') : '') + '</div></button>').join('')
     : '<div class="empty">' + (q ? 'Niemand gefunden' : F === 'in' ? 'Noch niemand drin' : 'Alle sind drin') + '</div>';
   return head +
-    '<div class="grid4"><div class="gl stat"><div class="k">DRIN</div><div class="v">' + inside + '</div></div><div class="gl stat"><div class="k">FRIENDS</div><div class="v">' + frIn + '<span>/' + fr.length + '</span></div></div>' +
+    '<div class="grid4"><div class="gl stat"><div class="k">DRIN</div><div class="v">' + inside + '</div></div><div class="gl stat"><div class="k">TICKETS</div><div class="v">' + frIn + '<span>/' + fr.length + '</span></div></div>' +
     '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + guIn + '<span>/' + gu.length + '</span></div></div><div class="gl stat"><div class="k">KASSE</div><div class="v">' + d.walkins.length + '</div></div></div>' +
     '<button class="btnW" data-act="kasse" style="display:flex;justify-content:space-between;align-items:center;padding:0 18px"><span>+1 ABENDKASSE</span><span style="font-family:var(--M);font-size:10px;font-weight:700;letter-spacing:.12em">' + (d.freeNow ? 'FREI BIS ' + esc(d.freeUntil) : (d.priceFull || '') + ' €') + '</span></button>' +
     '<label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="NAME SUCHEN" autocomplete="off" value="' + esc(Q) + '" aria-label="Name suchen"></label>' +
     '<div class="tabs2"><button data-f="open" class="' + (F === 'open' ? 'on' : '') + '">OFFEN ' + open.length + '</button><button data-f="in" class="' + (F === 'in' ? 'on' : '') + '">DRIN ' + inn.length + '</button><button data-f="all" class="' + (F === 'all' ? 'on' : '') + '">ALLE ' + base.length + '</button></div>' +
-    '<div>' + list + '</div>' + (ROLE !== 'admin' ? '<button class="btnT" data-act="logout">ABMELDEN</button>' : '');
+    '<div>' + list + '</div>' + (d.ebError ? '<div class="hint" style="color:var(--warn)">Eventbrite: ' + esc(d.ebError) + '</div>' : '') + (ROLE !== 'admin' ? '<button class="btnT" data-act="logout">ABMELDEN</button>' : '');
 }
 
 function vPlan() {
@@ -374,7 +380,7 @@ function vGaeste() {
   if (!DOOR) return html + '<div class="gl panel"><div class="empty">Lädt …</div></div>';
   if (d.linked === false) return html + '<div class="gl panel"><div class="empty">Für diese Nacht ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>';
   const stCls = s => /zugesagt/i.test(s) ? 'tag w' : 'tag';
-  html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">FRIENDS LIST</div><div class="v" style="font-size:30px">' + people.filter(p => p.type === 'LIST').length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">über das Formular</div></div>' +
+  html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">' + (people.some(p => p.type === 'TICKET') ? 'über Eventbrite' : 'über das Formular') + '</div></div>' +
     '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">Eintritt frei' + (comm ? ' · ' + comm + ' Community' : '') + '</div></div></div>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>CREATOR</span><span>' + creators.filter(c => /zugesagt/i.test(c.status)).length + ' ZUGESAGT</span></div>' +
     (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : '<div class="empty" style="padding:12px 16px">Noch keine Creator.</div>') +
@@ -392,13 +398,13 @@ let SEL = null;
 function guestSheet(id) {
   const d = doorView(), p = (d.people || []).find(x => x.id === id); if (!p) return;
   const chk = d.checks[id]; haptic();
-  const top = '<div><div class="D" style="font-size:40px">' + esc(p.name) + '</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="tag" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff">' + (p.type === 'LIST' ? 'FRIENDS LIST' : 'GÄSTELISTE') + '</span>' + (p.sub ? '<span class="tag">' + esc(p.sub).toUpperCase() + '</span>' : '') + (p.note ? '<span class="tag">' + esc(p.note) + '</span>' : '') + '</div></div>';
+  const top = '<div><div class="D" style="font-size:40px">' + esc(p.name) + '</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="tag" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff">' + (p.type === 'LIST' ? 'FRIENDS LIST' : p.type === 'TICKET' ? 'TICKET' : 'GÄSTELISTE') + '</span>' + (p.sub ? '<span class="tag">' + esc(p.sub).toUpperCase() + '</span>' : '') + (p.note ? '<span class="tag">' + esc(p.note) + '</span>' : '') + '</div></div>';
   if (chk) {
     openSheet(top + '<div class="box"><div class="k">DRIN SEIT</div><div class="D" style="font-size:28px;margin-top:4px">' + esc(chk.time) + (chk.plus ? ' · +' + chk.plus : '') + '</div></div><button class="btnR" data-act="undo" data-id="' + esc(id) + '">EINLASS RÜCKGÄNGIG</button><button class="btnT" data-act="close">SCHLIESSEN</button>');
     return;
   }
   SEL = { id, plus: Number(p.plus) || 0 };
-  const price = d.freeNow ? 'FREI' : p.type === 'LIST' ? (d.priceList || '') + ' €' : 'GRATIS';
+  const price = p.type === 'TICKET' ? 'BEZAHLT' : d.freeNow ? 'FREI' : p.type === 'LIST' ? (d.priceList || '') + ' €' : 'GRATIS';
   openSheet(top + '<div class="grid2"><div class="box"><div class="k">EINTRITT</div><div class="D" style="font-size:28px;margin-top:4px">' + price + '</div></div>' +
     '<div class="box"><div class="k">BEGLEITUNG</div><div class="step"><button data-act="minus" aria-label="Weniger">−</button><span class="D" style="font-size:28px" id="plusV">' + SEL.plus + '</span><button data-act="plus" aria-label="Mehr">+</button></div></div></div>' +
     '<button class="btnW" style="min-height:60px;font-size:24px" data-act="in" id="inBtn">' + inLabel() + '</button><button class="btnT" data-act="close">ABBRECHEN</button>');
