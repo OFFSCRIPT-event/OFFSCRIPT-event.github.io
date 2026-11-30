@@ -93,8 +93,9 @@
 
   /* Nav, Sheet, Toast */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:4; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-        padding:8px max(12px, calc((100% - 536px) / 2)) calc(env(safe-area-inset-bottom) + 8px);
-        border-radius:22px 22px 0 0; border-bottom:0 !important; border-left:0 !important; border-right:0 !important; }
+        padding:8px max(12px, calc((100% - 536px) / 2)) var(--nb, calc(env(safe-area-inset-bottom) + 8px));
+        border-radius:22px 22px 0 0; border-bottom:0 !important; border-left:0 !important; border-right:0 !important; background:#151517 !important; }
+  nav::after { content:""; position:absolute; left:0; right:0; top:100%; height:160px; background:#151517; }   /* deckt den Rand unter der Leiste ab */
   nav button { border:0; background:none; padding:13px 0; border-radius:16px; color:var(--sub); font-size:11px; font-weight:700; letter-spacing:.1em; }
   nav button.on { background:rgba(255,255,255,.14); color:#fff; }
   .scrim { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.5); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:none; align-items:flex-end; }
@@ -504,6 +505,15 @@ document.addEventListener('change', e => { if (e.target.id === 'nightSel') { NIG
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN && ROLE) refresh(false); });
 window.addEventListener('online', () => refresh(false));
 
+// iOS-Web-App: Manche Geräte rechnen den Home-Strich doppelt (Viewport endet schon darüber und zusätzlich Abstand).
+function fitNav() {
+  const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(pr); const inset = parseFloat(getComputedStyle(pr).paddingBottom) || 0; pr.remove();
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const gap = standalone ? Math.max(0, screen.height - window.innerHeight) : 0;
+  document.documentElement.style.setProperty('--nb', Math.max(8, inset - gap + 8) + 'px');
+}
+fitNav(); window.addEventListener('resize', fitNav); window.addEventListener('orientationchange', () => setTimeout(fitNav, 300));
 if (PIN && ROLE) start();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
