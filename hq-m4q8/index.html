@@ -418,21 +418,16 @@ function vPlan() {
 function vGaeste() {
   const d = doorView(), people = d.people || [], n = nightNow();
   const gu = people.filter(p => p.type === 'GUEST');
-  const creators = gu.filter(p => /creator/i.test(p.sub));
-  const comm = gu.filter(p => /community/i.test(p.sub)).length;
   const sel = '<label class="btnG gl" style="position:relative;display:inline-flex;align-items:center;gap:8px"><span class="dot" style="background:var(--a1)"></span>' + esc(n ? n.name : 'NACHT').toUpperCase() + (n ? ' · ' + dd(n.date) + '.' : '') +
     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="nightSel" aria-label="Nacht wählen" style="position:absolute;inset:0;opacity:0">' +
     NIGHTS.map(x => '<option value="' + esc(x.id) + '"' + (n && x.id === n.id ? ' selected' : '') + '>' + esc(x.name) + ' · ' + dd(x.date) + '.</option>').join('') + '</select></label>';
   let html = '<div class="top"><div class="h1">GÄSTE</div>' + sel + '</div>';
   if (!DOOR) return html + '<div class="gl panel"><div class="empty">Lädt …</div></div>';
   if (d.linked === false) return html + '<div class="gl panel"><div class="empty">Für diese Nacht ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>';
-  const stCls = s => /zugesagt/i.test(s) ? 'tag w' : 'tag';
-  html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">' + (n && n.eventbrite ? 'über Eventbrite' : 'über das Formular') + '</div></div>' +
-    '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">Eintritt frei' + (comm ? ' · ' + comm + ' Community' : '') + '</div></div></div>' +
-    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>CREATOR</span><span>' + creators.filter(c => /zugesagt/i.test(c.status)).length + ' ZUGESAGT</span></div>' +
-    (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : ebox('users', 'Noch keine Creator für diese Nacht.')) +
-    '<button class="btnT" data-act="newguest" style="border-top:1px solid var(--line);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('plus', 2.6) + 'GAST ODER CREATOR</button></div>' +
-    '<div class="hint">Status antippen: offen › zugesagt › abgesagt. Ältere Nächte über den Schalter oben.</div>' +
+  html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
+    '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div></div></div>' +
+    '<button class="gl panel btnT" data-act="newguest" style="color:#fff;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('plus', 2.6) + 'GAST HINZUFÜGEN</button>' +
+    '<div class="hint">Ältere Nächte über den Schalter oben.</div>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>UNSCRIPTED</span><span>' + PHOTOS.approved + ' ONLINE</span></div>' +
     '<button class="btnT" data-act="review" style="color:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px">' + ic('img') + (PHOTOS.pending ? PHOTOS.pending + ' NEUE FOTOS PRÜFEN' : 'KEINE NEUEN FOTOS') + '</button>' +
     '<a class="btnT" href="../unscripted/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-top:1px solid var(--line)">' + ic('gal') + 'GALERIE ÖFFNEN</a></div>' +
@@ -475,10 +470,10 @@ function postSheet(id) {
     '<button class="btnW" data-act="savepost">SPEICHERN</button>' + (id ? '<button class="btnT" data-act="togglepost" style="color:#fff">' + (p.done ? 'WIEDER OFFEN' : 'ALS ERLEDIGT MARKIEREN') + '</button><button class="btnR" data-act="delpost">LÖSCHEN</button>' : '') + '<button class="btnT" data-act="close">ABBRECHEN</button>');
 }
 function guestForm() {
-  haptic(); SEL = { typ: 'Creator' };
-  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg">' + ['Gast', 'Community', 'Creator'].map(t => '<button data-typ="' + t + '" class="' + (t === 'Creator' ? 'on' : '') + '">' + t.toUpperCase() + '</button>').join('') + '</div>' +
+  haptic(); SEL = { typ: 'Gast' };
+  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg" style="grid-template-columns:1fr 1fr">' + ['Gast', 'Community'].map(t => '<button data-typ="' + t + '" class="' + (t === 'Gast' ? 'on' : '') + '">' + t.toUpperCase() + '</button>').join('') + '</div>' +
     '<div class="field"><label class="k" for="gName">NAME</label><input id="gName" placeholder="Vorname N."></div>' +
-    '<div class="grid2"><div class="field"><label class="k" for="gPlus">BEGLEITUNG</label><input id="gPlus" type="number" inputmode="numeric" min="0" value="0"></div><div class="field"><label class="k" for="gNote">NOTIZ</label><input id="gNote" placeholder="z. B. Story"></div></div>' +
+    '<div class="grid2"><div class="field"><label class="k" for="gPlus">BEGLEITUNG</label><input id="gPlus" type="number" inputmode="numeric" min="0" value="0"></div><div class="field"><label class="k" for="gNote">NOTIZ</label><input id="gNote" placeholder="optional"></div></div>' +
     '<button class="btnW" data-act="saveguest">HINZUFÜGEN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
 }
 
