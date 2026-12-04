@@ -127,6 +127,12 @@
   .login input { width:100%; max-width:320px; text-align:center; font-family:var(--D); font-size:34px; letter-spacing:.35em; padding:14px; border-radius:16px; color:#fff; outline:none; margin-top:12px; }
   .err { min-height:20px; margin-top:14px; font-size:12px; color:var(--sub); text-align:center; }
   .err.bad { color:var(--warn); }
+  .rv { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .rv figure { margin:0; border-radius:14px; overflow:hidden; background:#141416; position:relative; }
+  .rv img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  .rv .acts { display:grid; grid-template-columns:1fr 1fr; }
+  .rv .acts button { min-height:46px; border:0; font-size:12px; font-weight:700; letter-spacing:.1em; }
+  .rv .ok { background:#fff; color:#0e0e0e; } .rv .no { background:rgba(255,69,58,.16); color:var(--warn); }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -165,7 +171,7 @@ const WD = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA'];
 
 let PIN = store.get('hqPin', ''), ROLE = store.get('hqRole', ''), TAB = store.get('hqTab', 'heute');
 let NIGHTS = store.get('hqNights', []), NIGHT = store.get('hqNight', ''), DOOR = store.get('hqDoor', null), PLAN = store.get('hqPlan', []);
-let LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
+let PHOTOS = store.get('hqPhotos', { pending: 0, approved: 0 }), LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
 
 // ---------- Helpers ----------
 async function api(fn, ...args) {
@@ -226,6 +232,7 @@ async function refresh(full) {
     if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
     if (!NIGHT || !NIGHTS.find(n => n.id === NIGHT)) { const n = nightNow(); NIGHT = n ? n.id : ''; }
     if (ROLE === 'admin' && (full || TAB !== 'tuer')) { PLAN = await api('getPlan'); render(); }
+    if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); } catch (e) {} }
     await flush();
     DOOR = await api('getState', NIGHT);
     ONLINE = true; LOADING = false; saveAll();
@@ -304,6 +311,7 @@ function vHeute() {
     '<div class="grid3"><div class="gl stat"><div class="k">PLAN</div><div class="v">' + done + '<span>/' + PLAN.length + '</span></div></div>' +
     '<div class="gl stat"><div class="k">TICKETS</div><div class="v">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
     '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + people.filter(p => p.type === 'GUEST').length + '</div></div></div>' +
+    (PHOTOS.pending ? '<button class="gl panel row" data-act="review" style="border-top:0;padding:14px 16px"><div style="flex:1"><div class="k">UNSCRIPTED</div><div class="ttl" style="margin-top:4px">' + PHOTOS.pending + (PHOTOS.pending === 1 ? ' NEUES FOTO' : ' NEUE FOTOS') + '</div></div><span class="tag w">PRÜFEN</span></button>' : '') +
     '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>NÄCHSTE POSTS</span><span>STATUS</span></div>' +
     (list.length ? boardRows(list) : '<div class="empty">' + (LOADING ? 'Lädt …' : 'Nichts geplant. Im Plan mit + POST anlegen.') + '</div>') + '</div>';
 }
@@ -392,6 +400,9 @@ function vGaeste() {
     (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : '<div class="empty" style="padding:12px 16px">Noch keine Creator.</div>') +
     '<button class="btnT" data-act="newguest" style="border-top:1px solid var(--line);color:#fff">+ GAST ODER CREATOR</button></div>' +
     '<div class="hint">Status antippen: offen › zugesagt › abgesagt. Ältere Nächte über den Schalter oben.</div>' +
+    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>UNSCRIPTED</span><span>' + PHOTOS.approved + ' ONLINE</span></div>' +
+    '<button class="btnT" data-act="review" style="color:#fff;border-top:1px solid var(--line)">' + (PHOTOS.pending ? PHOTOS.pending + ' NEUE FOTOS PRÜFEN' : 'KEINE NEUEN FOTOS') + '</button>' +
+    '<a class="btnT" href="../unscripted/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-top:1px solid var(--line)">GALERIE ÖFFNEN</a></div>' +
     '<button class="btnT" data-act="logout" style="margin-top:12px">ABMELDEN</button>';
   return html;
 }
@@ -438,6 +449,24 @@ function guestForm() {
     '<button class="btnW" data-act="saveguest">HINZUFÜGEN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
 }
 
+async function reviewSheet() {
+  haptic(); openSheet('<div class="D" style="font-size:30px">UNSCRIPTED</div><div class="empty">Lädt …</div>');
+  let list = [];
+  try { list = await api('listPhotos'); } catch (e) { $('sheet').innerHTML = '<div class="grip"></div><div class="empty">Keine Verbindung</div><button class="btnT" data-act="close">SCHLIESSEN</button>'; return; }
+  if (!$('scrim').classList.contains('on')) return;
+  $('sheet').innerHTML = '<div class="grip"></div><div class="D" style="font-size:30px">UNSCRIPTED</div>' +
+    (list.length ? '<div class="hint">Freigeben = sofort in der Galerie. Löschen = weg.</div><div class="rv">' + list.map(x => '<figure data-fig="' + esc(x.id) + '"><img alt="" src="' + esc(x.src) + '"><div class="acts"><button class="no" data-rv="' + esc(x.id) + '" data-ok="0">LÖSCHEN</button><button class="ok" data-rv="' + esc(x.id) + '" data-ok="1">FREIGEBEN</button></div></figure>').join('') + '</div>'
+      : '<div class="empty">Keine neuen Fotos.</div>') + '<button class="btnT" data-act="close">FERTIG</button>';
+}
+function reviewOne(id, ok) {
+  haptic(ok ? 'success' : undefined);
+  const f = document.querySelector('[data-fig="' + CSS.escape(id) + '"]'); if (f) f.remove();
+  PHOTOS.pending = Math.max(0, PHOTOS.pending - 1); if (ok) PHOTOS.approved++; store.set('hqPhotos', PHOTOS);
+  if (!document.querySelector('.rv figure')) { const r = document.querySelector('.rv'); if (r) r.outerHTML = '<div class="empty">Alles geprüft.</div>'; }
+  api('reviewPhoto', id, ok).catch(() => toast('NICHT GESPEICHERT', false));
+  render();
+}
+
 // ---------- Actions ----------
 function doIn(id) {
   const d = doorView(), p = (d.people || []).find(x => x.id === id); if (!p || d.checks[id]) return closeSheet();
@@ -469,7 +498,8 @@ function toggleDone(id) {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st]'); if (!el) return;
+  const el = e.target.closest('[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st],[data-rv]'); if (!el) return;
+  if (el.dataset.rv) return reviewOne(el.dataset.rv, el.dataset.ok === '1');
   if (el.dataset.done) { e.stopPropagation(); return toggleDone(el.dataset.done); }
   if (el.dataset.g) return guestSheet(el.dataset.g);
   if (el.dataset.post) return postSheet(el.dataset.post);
@@ -486,6 +516,7 @@ document.addEventListener('click', e => {
   }
   const a = el.dataset.act;
   if (a === 'close') return closeSheet();
+  if (a === 'review') return reviewSheet();
   if (a === 'logout') return logout();
   if (a === 'kasse') return doKasse();
   if (a === 'in') return doIn(SEL.id);

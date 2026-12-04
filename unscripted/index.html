@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNSCRIPTED · OFFSCRIPT</title>
+<meta name="description" content="UNSCRIPTED: community photos from OFFSCRIPT nights in Munich.">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/unscripted.css">
+</head>
+<body>
+<main class="wrap">
+  <a href="../" aria-label="OFFSCRIPT"><span class="logo"></span></a>
+  <div>
+    <h1>Unscripted</h1>
+    <p class="sub">Community photos from our nights.</p>
+  </div>
+  <a class="btn" href="../drop/">DROP YOUR PICS</a>
+  <div id="gal"><p class="empty">Loading …</p></div>
+</main>
+<div class="lb" id="lb" role="dialog" aria-label="Photo"><img id="lbImg" alt=""></div>
+<footer><a href="https://www.instagram.com/offscript_event/" target="_blank" rel="noopener">@offscript_event</a><a href="../">offscript-event.github.io</a><a href="../impressum/">Impressum</a></footer>
+<script src="../assets/unscripted.js"></script>
+<script>
+(function () {
+  var gal = document.getElementById('gal'), lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+  lb.addEventListener('click', function () { lb.classList.remove('on'); lbImg.src = ''; });
+  function dd(s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+  UNS.api('getGallery').then(function (g) {
+    var photos = g.photos || [], nights = {}; (g.nights || []).forEach(function (n) { nights[n.id] = n; });
+    gal.innerHTML = '';
+    if (!photos.length) { gal.innerHTML = '<p class="empty">No photos yet. Be the first.</p>'; return; }
+    var groups = {}, order = [];
+    photos.forEach(function (p) { if (!groups[p.n]) { groups[p.n] = []; order.push(p.n); } groups[p.n].push(p); });
+    order.sort(function (a, b) { return ((nights[b] || {}).date || '').localeCompare((nights[a] || {}).date || ''); });
+    order.forEach(function (nid) {
+      var n = nights[nid] || {}, head = document.createElement('div'); head.className = 'night';
+      var b = document.createElement('b'); b.textContent = n.name || 'OFFSCRIPT'; var k = document.createElement('span'); k.className = 'k'; k.textContent = dd(n.date) + ' · ' + groups[nid].length;
+      head.appendChild(b); head.appendChild(k); gal.appendChild(head);
+      var grid = document.createElement('div'); grid.className = 'grid';
+      groups[nid].forEach(function (p) {
+        var btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('aria-label', 'Open photo');
+        var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = UNS.img(p.t || p.id, 480); im.onerror = function () { UNS.fallback(im, p.id, 480); };
+        btn.appendChild(im); btn.addEventListener('click', function () { lbImg.src = UNS.img(p.id, 1600); lbImg.onerror = function () { UNS.fallback(lbImg, p.id, 1600); }; lb.classList.add('on'); });
+        grid.appendChild(btn);
+      });
+      gal.appendChild(grid);
+    });
+  }).catch(function () { gal.innerHTML = '<p class="empty">Couldn\'t load the photos. Try again later.</p>'; });
+})();
+</script>
+</body>
+</html>
