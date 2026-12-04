@@ -471,7 +471,7 @@ function postSheet(id) {
 }
 function guestForm() {
   haptic(); SEL = { typ: 'Gast' };
-  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg" style="grid-template-columns:1fr 1fr">' + ['Gast', 'Community'].map(t => '<button data-typ="' + t + '" class="' + (t === 'Gast' ? 'on' : '') + '">' + t.toUpperCase() + '</button>').join('') + '</div>' +
+  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg" style="grid-template-columns:1fr 1fr">' + [['Gast', 'GÄSTELISTE'], ['Friends List', 'FRIENDS LIST']].map(([t, l]) => '<button data-typ="' + t + '" class="' + (t === 'Gast' ? 'on' : '') + '">' + l + '</button>').join('') + '</div><div class="hint" id="typHint">Kommt kostenlos rein.</div>' +
     '<div class="field"><label class="k" for="gName">NAME</label><input id="gName" placeholder="Vorname N."></div>' +
     '<div class="grid2"><div class="field"><label class="k" for="gPlus">BEGLEITUNG</label><input id="gPlus" type="number" inputmode="numeric" min="0" value="0"></div><div class="field"><label class="k" for="gNote">NOTIZ</label><input id="gNote" placeholder="optional"></div></div>' +
     '<button class="btnW" data-act="saveguest">HINZUFÜGEN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
@@ -535,7 +535,7 @@ document.addEventListener('click', e => {
   if (el.dataset.f) { haptic(); F = el.dataset.f; return render(); }
   if (el.dataset.pf) { haptic(); PF = el.dataset.pf; return render(); }
   if (el.dataset.kind) { SEL.kind = el.dataset.kind; document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b === el)); return haptic(); }
-  if (el.dataset.typ) { SEL.typ = el.dataset.typ; document.querySelectorAll('#typSeg button').forEach(b => b.classList.toggle('on', b === el)); return haptic(); }
+  if (el.dataset.typ) { SEL.typ = el.dataset.typ; document.querySelectorAll('#typSeg button').forEach(b => b.classList.toggle('on', b === el)); $('typHint').textContent = SEL.typ === 'Gast' ? 'Kommt kostenlos rein.' : 'Zahlt an der Tür den Friends-List-Preis' + (DOOR && DOOR.priceList ? ' (' + DOOR.priceList + ' €).' : '.'); return haptic(); }
   if (el.dataset.st) {
     const g = (doorView().people || []).find(x => x.id === el.dataset.st); if (!g) return;
     const nx = /zugesagt/i.test(g.status) ? 'Abgesagt' : /abgesagt/i.test(g.status) ? 'Offen' : 'Zugesagt';
@@ -561,7 +561,7 @@ document.addEventListener('click', e => {
   if (a === 'saveguest') {
     const name = $('gName').value.trim(); if (!name) { $('gName').focus(); return toast('NAME FEHLT', false); }
     const plus = Number($('gPlus').value) || 0, note = $('gNote').value.trim(), typ = SEL.typ === 'Gast' ? '' : SEL.typ;
-    closeSheet(); haptic('success'); toast('HINZUGEFÜGT');
+    closeSheet(); haptic('success'); toast(SEL.typ === 'Gast' ? 'AUF DER GÄSTELISTE' : 'AUF DER FRIENDS LIST');
     api('addGuest', NIGHT, name, typ, plus, typ === 'Creator' ? 'Offen' : '', note).then(() => refresh(false)).catch(e => toast(e.server ? e.message : 'NICHT GESPEICHERT', false));
   }
 });
