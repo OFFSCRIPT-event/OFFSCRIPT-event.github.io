@@ -74,15 +74,22 @@ section { max-width: 760px; margin: 0 auto; padding: clamp(56px, 11vw, 96px) 0; 
 .loc .addr { margin: 18px 0 26px; font-size: 14px; line-height: 1.6; }
 .lewis { width: 150px; margin: 30px auto 0; opacity: .9; }
 
-.wa { border: 1px solid rgba(214, 180, 106, .35); border-radius: 14px; padding: 40px 22px; margin-top: 10px; }
-.wa .script { font-size: clamp(40px, 11vw, 64px); line-height: 1; margin-bottom: 12px; }
+.cards { display: grid; gap: 14px; }
+.wa { display: flex; flex-direction: column; align-items: center; border: 1px solid rgba(214, 180, 106, .35); border-radius: 14px; padding: 40px 22px;
+  background: linear-gradient(180deg, rgba(214, 180, 106, .06), rgba(214, 180, 106, 0) 60%); }
+.wa .script { font-size: clamp(40px, 11vw, 56px); line-height: 1; margin-bottom: 4px; }
+.wa .note { max-width: 30ch; line-height: 1.6; flex: 1; }
+.wa .btn { min-width: 0; width: 100%; max-width: 300px; }
+.wa .more { margin-top: 18px; font-size: 12px; color: var(--gold); text-decoration: none; letter-spacing: .1em; }
+.wa .more:hover { text-decoration: underline; }
+@media (min-width: 700px) { .cards { grid-template-columns: 1fr 1fr; } .wa { padding: 44px 26px; } }
 
 .archive { display: flex; justify-content: space-between; align-items: center; max-width: 760px; margin: 0 auto; padding: 26px 0;
   border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); font-size: clamp(36px, 10vw, 72px); font-weight: 700; color: var(--gold); }
 .archive span:last-child { transition: transform .2s; }
 .archive:hover span:last-child { transform: translateX(8px); }
 
-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; max-width: 760px; margin: 0 auto;
+footer { display: flex; justify-content: center; text-align: center; flex-wrap: wrap; gap: 14px 32px; max-width: 760px; margin: 0 auto;
   padding: 40px var(--pad) calc(40px + env(safe-area-inset-bottom)); font-size: 12px; }
 footer a:hover { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .btn, .archive span { transition: none; } }

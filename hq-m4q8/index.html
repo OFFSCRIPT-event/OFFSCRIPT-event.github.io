@@ -13,11 +13,13 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family:"Anton OS"; src:url(../assets/anton.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:"Space Mono OS"; src:url(../assets/spacemono-regular.woff2) format("woff2"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Space Mono OS"; src:url(../assets/spacemono-bold.woff2) format("woff2"); font-weight:700; font-display:swap; }
   :root { --bg:#070708; --ink:#fff; --sub:#8c8c8c; --faint:#5a5a5f; --line:rgba(255,255,255,.08); --ok:#32d74b; --warn:#ff453a;
-          --a1:#d6b46a; --a2:#13261b; --D:Anton,Impact,"Arial Narrow",sans-serif; --M:"Space Mono","Courier New",monospace; }
+          --a1:#d6b46a; --a2:#13261b; --D:"Anton OS",Anton,Impact,"Arial Narrow",sans-serif; --M:"Space Mono OS","Space Mono","Courier New",monospace; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; min-width:0; }
   html { overscroll-behavior:none; }
   html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--M); -webkit-font-smoothing:antialiased; }
@@ -133,6 +135,31 @@
   .rv .acts { display:grid; grid-template-columns:1fr 1fr; }
   .rv .acts button { min-height:46px; border:0; font-size:12px; font-weight:700; letter-spacing:.1em; }
   .rv .ok { background:#fff; color:#0e0e0e; } .rv .no { background:rgba(255,69,58,.16); color:var(--warn); }
+  /* Icons, Badges, Leerzustände */
+  .ico { width:18px; height:18px; flex:none; }
+  nav button { display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 0 8px; position:relative; }
+  nav button .ico { width:20px; height:20px; }
+  nav .badge { position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 5px; border-radius:9px; background:var(--warn); color:#fff; font-size:9px; line-height:17px; letter-spacing:0; }
+  .stat .sh { display:flex; justify-content:space-between; align-items:center; color:var(--sub); }
+  .stat .sh .ico { width:14px; height:14px; opacity:.8; }
+  .stat .s { font-size:9px; font-weight:700; letter-spacing:.08em; color:var(--faint); margin-top:3px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .btnG { display:inline-flex; align-items:center; gap:7px; }
+  .btnG .ico { width:14px; height:14px; }
+  .ebox { padding:26px 18px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; color:var(--sub); font-size:12px; line-height:1.5; }
+  .ebox .ei { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; border:1px solid rgba(255,255,255,.14); color:#c7c7cc; }
+  .ebox .ei .ico { width:20px; height:20px; }
+  .peek { display:flex; margin-right:2px; }
+  .peek img { width:34px; height:44px; object-fit:cover; border-radius:8px; border:2px solid #1a1a1e; margin-left:-10px; background:#141416; }
+  .peek img:first-child { margin-left:0; }
+  .uns-ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.08); flex:none; }
+  .stick { position:sticky; top:0; z-index:3; margin:0 -16px; padding:8px 16px 6px; background:linear-gradient(#000 80%, rgba(0,0,0,0)); display:flex; flex-direction:column; gap:8px; }
+  .tp { width:8px; height:8px; border-radius:50%; flex:none; display:inline-block; }
+  .tp.t { background:#fff; } .tp.l { background:var(--a1); } .tp.g { border:1.5px solid #c7c7cc; }
+  .kasse-ic { width:34px; height:34px; border-radius:50%; background:#0e0e0e; color:#fff; display:grid; place-items:center; }
+  .toast .ti { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:var(--ok); color:#06210d; flex:none; }
+  .toast.bad .ti { background:#fff; color:var(--warn); }
+  .toast .ti svg { width:13px; height:13px; }
+  .btnAll { width:100%; min-height:48px; border:0; border-radius:14px; background:#fff; color:#0e0e0e; font-size:12px; font-weight:700; letter-spacing:.12em; display:flex; align-items:center; justify-content:center; gap:8px; }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -149,11 +176,11 @@
 <div id="shell">
   <div id="scroller"><div id="appV" class="wrap"></div></div>
   <nav id="nav" class="gl" style="display:none">
-    <button data-t="heute">HEUTE</button><button data-t="tuer">TÜR</button><button data-t="plan">PLAN</button><button data-t="gaeste">GÄSTE</button>
+    <button data-t="heute"></button><button data-t="tuer"></button><button data-t="plan"></button><button data-t="gaeste"></button>
   </nav>
 </div>
 <div id="scrim" class="scrim"><div class="sheet gl" id="sheet"></div></div>
-<div id="toast" class="toast gl"><span id="toastT"></span><button id="toastB" style="display:none">RÜCKGÄNGIG</button></div>
+<div id="toast" class="toast gl"><span class="ti" id="toastI"></span><span id="toastT"></span><button id="toastB" style="display:none">RÜCKGÄNGIG</button></div>
 
 <script>
 {
@@ -166,12 +193,15 @@ const store = {
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHECK = c => '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IC = {home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".9" fill="currentColor"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',warn:'<path d="M12 7v6M12 17h.01"/>',img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/>',ticket:'<path d="M3.5 8.5V6.5a1.5 1.5 0 0 1 1.5-1.5h14a1.5 1.5 0 0 1 1.5 1.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 5v12" stroke-dasharray="2 2.5"/>',list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',in:'<path d="M10 17l5-5-5-5"/><path d="M15 12H3.5"/><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/>',logout:'<path d="M14 17l5-5-5-5"/><path d="M19 12H8"/><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/>',gal:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
+const ic = (n, w) => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+const ebox = (n, t) => '<div class="ebox"><span class="ei">' + ic(n) + '</span><span>' + t + '</span></div>';
 const KIND = { event: 'EVENT', brand: 'BRAND', door: 'TÜRCHEN', night: 'NACHT' };
 const WD = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA'];
 
 let PIN = store.get('hqPin', ''), ROLE = store.get('hqRole', ''), TAB = store.get('hqTab', 'heute');
 let NIGHTS = store.get('hqNights', []), NIGHT = store.get('hqNight', ''), DOOR = store.get('hqDoor', null), PLAN = store.get('hqPlan', []);
-let PHOTOS = store.get('hqPhotos', { pending: 0, approved: 0 }), LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
+let PEEK = { n: -1, src: [] }, PHOTOS = store.get('hqPhotos', { pending: 0, approved: 0 }), LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
 
 // ---------- Helpers ----------
 async function api(fn, ...args) {
@@ -187,7 +217,7 @@ const hapEl = (() => { const l = document.createElement('label'); l.setAttribute
 function haptic(k) { if (navigator.vibrate) { navigator.vibrate(k === 'error' ? [25, 70, 25] : k === 'success' ? 18 : 8); return; } hapEl.click(); if (k === 'error') setTimeout(() => hapEl.click(), 120); }
 let toastUndo = null;
 function toast(t, ok = true, undoFn = null) {
-  const el = $('toast'); $('toastT').textContent = t; el.classList.toggle('bad', !ok);
+  const el = $('toast'); $('toastT').textContent = t; el.classList.toggle('bad', !ok); $('toastI').innerHTML = ic(ok ? 'check' : 'warn', 3.2);
   toastUndo = undoFn; $('toastB').style.display = undoFn ? 'block' : 'none';
   el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), undoFn ? 4000 : ok ? 1600 : 2800);
 }
@@ -232,7 +262,7 @@ async function refresh(full) {
     if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
     if (!NIGHT || !NIGHTS.find(n => n.id === NIGHT)) { const n = nightNow(); NIGHT = n ? n.id : ''; }
     if (ROLE === 'admin' && (full || TAB !== 'tuer')) { PLAN = await api('getPlan'); render(); }
-    if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); } catch (e) {} }
+    if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); if (PHOTOS.pending && PHOTOS.pending !== PEEK.n) { const l = await api('listPhotos'); PEEK = { n: PHOTOS.pending, src: l.slice(0, 3).map(x => x.src) }; } } catch (e) {} }
     await flush();
     DOOR = await api('getState', NIGHT);
     ONLINE = true; LOADING = false; saveAll();
@@ -274,7 +304,8 @@ function doorView() {   // server state + queued changes
 function render() {
   accent(nextNight() || nightNow());
   document.body.classList.toggle('dark', TAB === 'tuer');
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === TAB));
+  const NAV = { heute: ['home', 'HEUTE'], tuer: ['door', 'TÜR'], plan: ['cal', 'PLAN'], gaeste: ['users', 'GÄSTE'] };
+  document.querySelectorAll('nav button').forEach(b => { const [i, l] = NAV[b.dataset.t]; b.innerHTML = ic(i, TAB === b.dataset.t ? 2.4 : 2) + l + (b.dataset.t === 'gaeste' && PHOTOS.pending ? '<span class="badge">' + PHOTOS.pending + '</span>' : ''); b.classList.toggle('on', b.dataset.t === TAB); });
   const html = TAB === 'heute' ? vHeute() : TAB === 'plan' ? vPlan() : TAB === 'gaeste' ? vGaeste() : vTuer();
   const keep = document.activeElement && document.activeElement.id === 'q';
   $('appV').innerHTML = html;
@@ -295,11 +326,12 @@ function boardRows(list) {
     (p.date === t ? '<span class="tag w">HEUTE</span>' : '<span class="tag">' + (KIND[p.kind] || 'POST') + '</span>') + '</button>').join('');
 }
 
+const statT = (k, i, v, sub) => '<div class="gl stat"><div class="sh"><span class="k">' + k + '</span>' + ic(i) + '</div><div class="v">' + v + '</div><div class="s">' + sub + '</div></div>';
 function vHeute() {
   const n = nextNight(), t = today();
   const days = n ? Math.round((new Date(n.date + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5) : null;
   const dv = doorView(), people = dv.people || [];
-  const done = PLAN.filter(p => p.done).length;
+  const done = PLAN.filter(p => p.done).length, tk = people.filter(p => p.type !== 'GUEST'), gs = people.filter(p => p.type === 'GUEST');
   const digits = days === null ? '' : days === 0 ? '<div class="D" style="font-size:64px;line-height:1">HEUTE</div>' :
     String(days).split('').map(c => '<div class="flap"><b class="gt">' + c + '</b></div>').join('');
   const card = n ? '<div class="cd" style="background:radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--a1) 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, var(--a2) 0%, #060807 100%);border-color:color-mix(in srgb, var(--a1) 45%, transparent)">' +
@@ -308,12 +340,12 @@ function vHeute() {
     : '<div class="cd gl"><div class="k">NÄCHSTE NACHT</div><div class="empty" style="text-align:left;padding:10px 0 0">' + (LOADING ? 'Lädt …' : 'Noch keine Nacht eingetragen. In der Tabelle OFFSCRIPT HQ › Nächte.') + '</div></div>';
   const list = upcoming(5);
   return '<div class="top"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:128px;height:62px"></div>' + syncPill() + '</div>' + card +
-    '<div class="grid3"><div class="gl stat"><div class="k">PLAN</div><div class="v">' + done + '<span>/' + PLAN.length + '</span></div></div>' +
-    '<div class="gl stat"><div class="k">TICKETS</div><div class="v">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
-    '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + people.filter(p => p.type === 'GUEST').length + '</div></div></div>' +
-    (PHOTOS.pending ? '<button class="gl panel row" data-act="review" style="border-top:0;padding:14px 16px"><div style="flex:1"><div class="k">UNSCRIPTED</div><div class="ttl" style="margin-top:4px">' + PHOTOS.pending + (PHOTOS.pending === 1 ? ' NEUES FOTO' : ' NEUE FOTOS') + '</div></div><span class="tag w">PRÜFEN</span></button>' : '') +
+    '<div class="grid3">' + statT('PLAN', 'cal', done + '<span>/' + PLAN.length + '</span>', PLAN.length - done ? (PLAN.length - done) + ' offen' : 'alles erledigt') +
+    statT('TICKETS', 'ticket', tk.length, tk.length ? tk.filter(p => dv.checks[p.id]).length + ' drin' : 'noch keine') +
+    statT('GÄSTE', 'users', gs.length, gs.length ? gs.filter(p => dv.checks[p.id]).length + ' drin' : 'noch keine') + '</div>' +
+    (PHOTOS.pending ? '<button class="gl panel row" data-act="review" style="border-top:0;padding:12px 14px">' + (PEEK.src.length ? '<span class="peek">' + PEEK.src.map(s => '<img alt="" src="' + esc(s) + '">').join('') + '</span>' : '<span class="uns-ic">' + ic('img') + '</span>') + '<div style="flex:1"><div class="k">UNSCRIPTED</div><div class="ttl" style="margin-top:4px">' + PHOTOS.pending + (PHOTOS.pending === 1 ? ' NEUES FOTO' : ' NEUE FOTOS') + '</div></div><span class="tag w">PRÜFEN</span></button>' : '') +
     '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>NÄCHSTE POSTS</span><span>STATUS</span></div>' +
-    (list.length ? boardRows(list) : '<div class="empty">' + (LOADING ? 'Lädt …' : 'Nichts geplant. Im Plan mit + POST anlegen.') + '</div>') + '</div>';
+    (list.length ? boardRows(list) : LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Nichts geplant.<br>Im Plan mit + POST anlegen.')) + '</div>';
 }
 const style = document.createElement('style');
 style.textContent = '.gt{background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--a1) 85%,#fff) 40%,color-mix(in srgb,var(--a1) 55%,#000) 52%,color-mix(in srgb,var(--a1) 35%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}';
@@ -335,15 +367,16 @@ function vTuer() {
   const open = base.filter(r => !r.chk), inn = base.filter(r => r.chk);
   let rows = F === 'open' ? open : F === 'in' ? inn : base;
   rows.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const tp = r => '<span class="tp ' + (r.type === 'LIST' ? 'l' : r.type === 'TICKET' ? 't' : 'g') + '"></span>';
   const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.plus ? ' · +' + r.plus : '') + (r.chk ? ' · ' + esc(r.chk.time) : '');
-  const list = rows.length ? rows.map(r => '<button class="guest' + (r.chk ? ' in' : '') + (r.chk && r.chk.pend ? ' pend' : '') + '" data-g="' + esc(r.id) + '"><div style="flex:1"><div class="n">' + esc(r.name) + '</div><div class="meta">' + sub(r) + '</div></div><div class="chk' + (r.chk ? ' on' : '') + '">' + (r.chk ? CHECK('#0e0e0e') : '') + '</div></button>').join('')
-    : '<div class="empty">' + (q ? 'Niemand gefunden' : F === 'in' ? 'Noch niemand drin' : 'Alle sind drin') + '</div>';
+  const list = rows.length ? rows.map(r => '<button class="guest' + (r.chk ? ' in' : '') + (r.chk && r.chk.pend ? ' pend' : '') + '" data-g="' + esc(r.id) + '"><div style="flex:1"><div class="n">' + esc(r.name) + '</div><div class="meta">' + tp(r) + sub(r) + '</div></div><div class="chk' + (r.chk ? ' on' : '') + '">' + (r.chk ? CHECK('#0e0e0e') : '') + '</div></button>').join('')
+    : (q ? ebox('search', 'Niemand mit „' + esc(Q.trim()) + '“ gefunden.') : F === 'in' ? ebox('door', 'Noch niemand drin.') : ebox('check', 'Alle sind drin.'));
   return head +
     '<div class="grid4"><div class="gl stat"><div class="k">DRIN</div><div class="v">' + inside + '</div></div><div class="gl stat"><div class="k">TICKETS</div><div class="v">' + frIn + '<span>/' + fr.length + '</span></div></div>' +
     '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + guIn + '<span>/' + gu.length + '</span></div></div><div class="gl stat"><div class="k">KASSE</div><div class="v">' + d.walkins.length + '</div></div></div>' +
-    '<button class="btnW" data-act="kasse" style="display:flex;justify-content:space-between;align-items:center;padding:0 18px"><span>+1 ABENDKASSE</span><span style="font-family:var(--M);font-size:10px;font-weight:700;letter-spacing:.12em">' + (d.freeNow ? 'FREI BIS ' + esc(d.freeUntil) : (d.priceFull || '') + ' €') + '</span></button>' +
-    '<label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="NAME SUCHEN" autocomplete="off" value="' + esc(Q) + '" aria-label="Name suchen"></label>' +
-    '<div class="tabs2"><button data-f="open" class="' + (F === 'open' ? 'on' : '') + '">OFFEN ' + open.length + '</button><button data-f="in" class="' + (F === 'in' ? 'on' : '') + '">DRIN ' + inn.length + '</button><button data-f="all" class="' + (F === 'all' ? 'on' : '') + '">ALLE ' + base.length + '</button></div>' +
+    '<button class="btnW" data-act="kasse" style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 0 10px"><span style="display:flex;align-items:center;gap:12px"><span class="kasse-ic">' + ic('plus', 2.6) + '</span>+1 ABENDKASSE</span><span style="font-family:var(--M);font-size:10px;font-weight:700;letter-spacing:.12em">' + (d.freeNow ? 'FREI BIS ' + esc(d.freeUntil) : (d.priceFull || '') + ' €') + '</span></button>' +
+    '<div class="stick"><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="NAME SUCHEN" autocomplete="off" value="' + esc(Q) + '" aria-label="Name suchen"></label>' +
+    '<div class="tabs2"><button data-f="open" class="' + (F === 'open' ? 'on' : '') + '">OFFEN ' + open.length + '</button><button data-f="in" class="' + (F === 'in' ? 'on' : '') + '">DRIN ' + inn.length + '</button><button data-f="all" class="' + (F === 'all' ? 'on' : '') + '">ALLE ' + base.length + '</button></div></div>' +
     '<div>' + list + '</div>' + (d.ebError ? '<div class="hint" style="color:var(--warn)">Eventbrite: ' + esc(d.ebError) + '</div>' : '') + (ROLE !== 'admin' ? '<button class="btnT" data-act="logout">ABMELDEN</button>' : '');
 }
 
@@ -364,7 +397,7 @@ function vPlan() {
   const row = (p, i) => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + (p.date ? dd(p.date) : '—') + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div><div style="flex:1"><div class="ttl" style="' + (p.done ? 'color:var(--faint);text-decoration:line-through' : '') + '">' + esc(p.title) + '</div><div class="meta"><span class="pip p-' + esc(p.kind) + '"></span><span style="flex:1">' + (KIND[p.kind] || '') +
     (p.date === t ? ' · <span class="tag w" style="padding:1px 5px">HEUTE</span>' : '') + (p.repeat ? ' · ↻ ' + esc(p.repeat) : '') + (p.cta ? ' · ' + esc(p.cta) : '') + '</span></div></div><span class="chk' + (p.done ? ' on' : '') + '" data-done="' + esc(p.id) + '" role="checkbox" aria-checked="' + !!p.done + '" aria-label="Erledigt">' + (p.done ? CHECK('#0e0e0e') : '') + '</span></button>';
   const nightCard = n => '<div style="display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;background:radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, ' + esc(n.accent2 || '#1a1a1a') + ' 0%, #060807 100%);border:1px solid color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 45%, transparent)"><div class="date" style="color:' + esc(n.accent || '#d6b46a') + '">' + dd(n.date) + '<br>' + wd(n.date) + '</div><div style="flex:1"><div class="D" style="font-size:20px">' + esc(n.name) + '</div><div class="meta" style="color:#cbb98d">' + esc(n.venue) + '</div></div></div>';
-  let html = '<div class="top"><div class="h1">PLAN</div><button class="btnG gl" data-act="newpost">+ POST</button></div>' +
+  let html = '<div class="top"><div class="h1">PLAN</div><button class="btnG gl" data-act="newpost">' + ic('plus', 2.6) + 'POST</button></div>' +
     '<div class="chips">' + [['all', 'ALLE'], ['event', 'EVENT'], ['brand', 'BRAND'], ['door', 'TÜRCHEN']].map(([k, l]) => '<button class="chip gl' + (PF === k ? ' on' : '') + '" data-pf="' + k + '">' + l + '</button>').join('') + '</div>';
   if (old.length && !SHOWOLD) html += '<button class="btnT" data-act="old">ÄLTERE ZEIGEN (' + old.length + ')</button>';
   let lastEnd = '0000';
@@ -378,7 +411,7 @@ function vPlan() {
   });
   nights.filter(n => n.date > lastEnd && n.date >= t).forEach(n => { html += nightCard(n); });
   if (undated.length) html += '<div class="lbl"><span>OHNE DATUM</span><span>' + undated.filter(p => p.done).length + '/' + undated.length + '</span></div><div class="gl panel">' + undated.map(row).join('') + '</div>';
-  if (!posts.length) html += '<div class="gl panel"><div class="empty">' + (LOADING ? 'Lädt …' : 'Keine Posts. Mit + POST anlegen.') + '</div></div>';
+  if (!posts.length) html += '<div class="gl panel">' + (LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Keine Posts.<br>Mit + POST anlegen.')) + '</div>';
   return html + '<div class="hint">Läuft durchgehend weiter. Alles wird in deiner Tabelle OFFSCRIPT HQ › Plan gespeichert.</div>';
 }
 
@@ -397,13 +430,13 @@ function vGaeste() {
   html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">' + (n && n.eventbrite ? 'über Eventbrite' : 'über das Formular') + '</div></div>' +
     '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div><div style="font-size:10px;color:var(--sub);margin-top:2px">Eintritt frei' + (comm ? ' · ' + comm + ' Community' : '') + '</div></div></div>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>CREATOR</span><span>' + creators.filter(c => /zugesagt/i.test(c.status)).length + ' ZUGESAGT</span></div>' +
-    (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : '<div class="empty" style="padding:12px 16px">Noch keine Creator.</div>') +
-    '<button class="btnT" data-act="newguest" style="border-top:1px solid var(--line);color:#fff">+ GAST ODER CREATOR</button></div>' +
+    (creators.length ? creators.map(c => '<div class="row"><div style="flex:1"><div class="ttl">' + esc(c.name) + '</div><div class="meta">' + (c.plus ? '+' + c.plus + ' BEGLEITUNG' : 'OHNE BEGLEITUNG') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><button class="' + stCls(c.status) + '" data-st="' + esc(c.id) + '" style="min-height:32px">' + esc((c.status || 'OFFEN').toUpperCase()) + '</button></div>').join('') : ebox('users', 'Noch keine Creator für diese Nacht.')) +
+    '<button class="btnT" data-act="newguest" style="border-top:1px solid var(--line);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('plus', 2.6) + 'GAST ODER CREATOR</button></div>' +
     '<div class="hint">Status antippen: offen › zugesagt › abgesagt. Ältere Nächte über den Schalter oben.</div>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>UNSCRIPTED</span><span>' + PHOTOS.approved + ' ONLINE</span></div>' +
-    '<button class="btnT" data-act="review" style="color:#fff;border-top:1px solid var(--line)">' + (PHOTOS.pending ? PHOTOS.pending + ' NEUE FOTOS PRÜFEN' : 'KEINE NEUEN FOTOS') + '</button>' +
-    '<a class="btnT" href="../unscripted/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-top:1px solid var(--line)">GALERIE ÖFFNEN</a></div>' +
-    '<button class="btnT" data-act="logout" style="margin-top:12px">ABMELDEN</button>';
+    '<button class="btnT" data-act="review" style="color:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px">' + ic('img') + (PHOTOS.pending ? PHOTOS.pending + ' NEUE FOTOS PRÜFEN' : 'KEINE NEUEN FOTOS') + '</button>' +
+    '<a class="btnT" href="../unscripted/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-top:1px solid var(--line)">' + ic('gal') + 'GALERIE ÖFFNEN</a></div>' +
+    '<button class="btnT" data-act="logout" style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('logout') + 'ABMELDEN</button>';
   return html;
 }
 
@@ -455,14 +488,15 @@ async function reviewSheet() {
   try { list = await api('listPhotos'); } catch (e) { $('sheet').innerHTML = '<div class="grip"></div><div class="empty">Keine Verbindung</div><button class="btnT" data-act="close">SCHLIESSEN</button>'; return; }
   if (!$('scrim').classList.contains('on')) return;
   $('sheet').innerHTML = '<div class="grip"></div><div class="D" style="font-size:30px">UNSCRIPTED</div>' +
-    (list.length ? '<div class="hint">Freigeben = sofort in der Galerie. Löschen = weg.</div><div class="rv">' + list.map(x => '<figure data-fig="' + esc(x.id) + '"><img alt="" src="' + esc(x.src) + '"><div class="acts"><button class="no" data-rv="' + esc(x.id) + '" data-ok="0">LÖSCHEN</button><button class="ok" data-rv="' + esc(x.id) + '" data-ok="1">FREIGEBEN</button></div></figure>').join('') + '</div>'
-      : '<div class="empty">Keine neuen Fotos.</div>') + '<button class="btnT" data-act="close">FERTIG</button>';
+    (list.length ? '<div class="hint">Freigeben = sofort in der Galerie. Löschen = weg.</div>' + (list.length > 1 ? '<button class="btnAll" data-act="allok">' + ic('check', 2.8) + 'ALLE ' + list.length + ' FREIGEBEN</button>' : '') + '<div class="rv">' + list.map(x => '<figure data-fig="' + esc(x.id) + '"><img alt="" src="' + esc(x.src) + '"><div class="acts"><button class="no" data-rv="' + esc(x.id) + '" data-ok="0">LÖSCHEN</button><button class="ok" data-rv="' + esc(x.id) + '" data-ok="1">FREIGEBEN</button></div></figure>').join('') + '</div>'
+      : ebox('check', 'Keine neuen Fotos.<br>Alles geprüft.')) + '<button class="btnT" data-act="close">FERTIG</button>';
 }
 function reviewOne(id, ok) {
   haptic(ok ? 'success' : undefined);
   const f = document.querySelector('[data-fig="' + CSS.escape(id) + '"]'); if (f) f.remove();
   PHOTOS.pending = Math.max(0, PHOTOS.pending - 1); if (ok) PHOTOS.approved++; store.set('hqPhotos', PHOTOS);
-  if (!document.querySelector('.rv figure')) { const r = document.querySelector('.rv'); if (r) r.outerHTML = '<div class="empty">Alles geprüft.</div>'; }
+  if (!document.querySelector('.rv figure')) { const r = document.querySelector('.rv'), a = document.querySelector('.btnAll'); if (a) a.remove(); if (r) r.outerHTML = ebox('check', 'Alles geprüft.'); }
+  PEEK.n = -1;
   api('reviewPhoto', id, ok).catch(() => toast('NICHT GESPEICHERT', false));
   render();
 }
@@ -517,6 +551,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.act;
   if (a === 'close') return closeSheet();
   if (a === 'review') return reviewSheet();
+  if (a === 'allok') { if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.lastChild.textContent = 'WIRKLICH ALLE FREIGEBEN?'; return haptic(); } document.querySelectorAll('.rv figure').forEach(f => reviewOne(f.dataset.fig, true)); return toast('ALLE FREIGEGEBEN'); }
   if (a === 'logout') return logout();
   if (a === 'kasse') return doKasse();
   if (a === 'in') return doIn(SEL.id);
