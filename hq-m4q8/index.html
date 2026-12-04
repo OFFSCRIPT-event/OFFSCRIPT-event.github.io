@@ -159,6 +159,13 @@
   .toast .ti { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:var(--ok); color:#06210d; flex:none; }
   .toast.bad .ti { background:#fff; color:var(--warn); }
   .toast .ti svg { width:13px; height:13px; }
+  .pl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+  .pl button { min-height:52px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background:none; font-family:var(--D); font-size:22px; }
+  .pl button.on { background:#fff; color:#0e0e0e; border-color:#fff; }
+  .pl button.over { border-style:dashed; }
+  .pl button.more { font-family:var(--M); font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--sub); }
+  .btnW:disabled { opacity:.35; }
+  .late { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .btnAll { width:100%; min-height:48px; border:0; border-radius:14px; background:#fff; color:#0e0e0e; font-size:12px; font-weight:700; letter-spacing:.12em; display:flex; align-items:center; justify-content:center; gap:8px; }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
@@ -278,7 +285,7 @@ async function flush() {
   while (QUEUE.length) {
     const op = QUEUE[0];
     try {
-      const r = op.fn === 'checkIn' ? await api('checkIn', op.id, op.name, op.type, '', op.plus, op.night) : await api('undo', op.id, op.night);
+      const r = op.fn === 'checkIn' ? await api('checkIn', op.id, op.name, op.type, op.note || '', op.plus, op.night) : await api('undo', op.id, op.night);
       if (r && r.ok === false && !r.dup && op.fn === 'checkIn') toast(r.msg || 'Nicht möglich', false);
       if (DOOR && (DOOR.night || NIGHT) === op.night) {   // keep the change visible until the next refresh
         DOOR.checks = DOOR.checks || {}; DOOR.walkins = DOOR.walkins || [];
@@ -368,7 +375,7 @@ function vTuer() {
   let rows = F === 'open' ? open : F === 'in' ? inn : base;
   rows.sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const tp = r => '<span class="tp ' + (r.type === 'LIST' ? 'l' : r.type === 'TICKET' ? 't' : 'g') + '"></span>';
-  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.plus ? ' · +' + r.plus : '') + (r.chk ? ' · ' + esc(r.chk.time) : '');
+  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.chk ? ((n => n ? ' · +' + n : '')((Number(r.chk.plus) || 0) + lateOf(d, r.id).length)) + ' · ' + esc(r.chk.time) : r.plus ? ' · BIS +' + r.plus : '');
   const list = rows.length ? rows.map(r => '<button class="guest' + (r.chk ? ' in' : '') + (r.chk && r.chk.pend ? ' pend' : '') + '" data-g="' + esc(r.id) + '"><div style="flex:1"><div class="n">' + esc(r.name) + '</div><div class="meta">' + tp(r) + sub(r) + '</div></div><div class="chk' + (r.chk ? ' on' : '') + '">' + (r.chk ? CHECK('#0e0e0e') : '') + '</div></button>').join('')
     : (q ? ebox('search', 'Niemand mit „' + esc(Q.trim()) + '“ gefunden.') : F === 'in' ? ebox('door', 'Noch niemand drin.') : ebox('check', 'Alle sind drin.'));
   return head +
@@ -415,6 +422,12 @@ function vPlan() {
   return html + '<div class="hint">Läuft durchgehend weiter. Alles wird in deiner Tabelle OFFSCRIPT HQ › Plan gespeichert.</div>';
 }
 
+// Eingeladen vs. gekommen: Namen, erlaubte Begleitung, wer da ist, wie viele mitkamen
+function track(d, list) {
+  const c = d.checks || {}; let max = 0, hosts = 0, extra = 0, over = 0;
+  list.forEach(p => { const m = Number(p.plus) || 0; max += m; const k = c[p.id]; if (!k) return; hosts++; const e = (Number(k.plus) || 0) + lateOf(d, p.id).length; extra += e; over += Math.max(0, e - m); });
+  return { names: list.length, max, hosts, came: hosts, extra, over };
+}
 function vGaeste() {
   const d = doorView(), people = d.people || [], n = nightNow();
   const gu = people.filter(p => p.type === 'GUEST');
@@ -426,6 +439,7 @@ function vGaeste() {
   if (d.linked === false) return html + '<div class="gl panel"><div class="empty">Für diese Nacht ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>';
   html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
     '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div></div></div>' +
+    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>EINGELADEN</span><span>GEKOMMEN</span></div>' + [['GÄSTELISTE', gu], ['FRIENDS LIST', people.filter(p => p.type === 'LIST')]].map(([l, list]) => { const t = track(d, list); return '<div class="row"><div style="flex:1"><div class="ttl">' + l + '</div><div class="meta">' + t.names + (t.names === 1 ? ' NAME' : ' NAMEN') + (t.max ? ' + BIS ZU ' + t.max + ' BEGLEITUNG' : '') + '</div></div><div style="text-align:right"><div class="D" style="font-size:22px">' + t.came + (t.extra ? '<span style="color:var(--faint);font-size:15px"> +' + t.extra + '</span>' : '') + '</div><div class="meta" style="justify-content:flex-end">' + (t.came || t.extra ? t.hosts + ' DA' + (t.over ? ' · ' + t.over + ' DRÜBER' : '') : 'NOCH NIEMAND') + '</div></div></div>'; }).join('') + '</div>' +
     '<button class="gl panel btnT" data-act="newguest" style="color:#fff;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('plus', 2.6) + 'GAST HINZUFÜGEN</button>' +
     '<div class="hint">Ältere Nächte über den Schalter oben.</div>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>UNSCRIPTED</span><span>' + PHOTOS.approved + ' ONLINE</span></div>' +
@@ -446,16 +460,32 @@ function guestSheet(id) {
   const chk = d.checks[id]; haptic();
   const top = '<div><div class="D" style="font-size:40px">' + esc(p.name) + '</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="tag" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff">' + (p.type === 'LIST' ? 'FRIENDS LIST' : p.type === 'TICKET' ? 'TICKET' : 'GÄSTELISTE') + '</span>' + (p.sub ? '<span class="tag">' + esc(p.sub).toUpperCase() + '</span>' : '') + (p.note ? '<span class="tag">' + esc(p.note) + '</span>' : '') + '</div></div>';
   if (chk) {
-    openSheet(top + '<div class="box"><div class="k">DRIN SEIT</div><div class="D" style="font-size:28px;margin-top:4px">' + esc(chk.time) + (chk.plus ? ' · +' + chk.plus : '') + '</div></div><button class="btnR" data-act="undo" data-id="' + esc(id) + '">EINLASS RÜCKGÄNGIG</button><button class="btnT" data-act="close">SCHLIESSEN</button>');
+    const late = lateOf(d, id), tot = 1 + (Number(chk.plus) || 0) + late.length;
+    openSheet(top + '<div class="grid2"><div class="box"><div class="k">DRIN SEIT</div><div class="D" style="font-size:28px;margin-top:4px">' + esc(chk.time) + '</div></div><div class="box"><div class="k">PERSONEN</div><div class="D" style="font-size:28px;margin-top:4px">' + tot + (p.plus ? '<span style="font-size:16px;color:var(--faint)"> / ' + (1 + Number(p.plus)) + '</span>' : '') + '</div></div></div>' +
+      (late.length ? '<div class="box"><div class="k">NACHGEKOMMEN</div><div class="D" style="font-size:20px;margin-top:4px">' + late.map(x => esc(x.time)).join(' · ') + '</div></div>' : '') +
+      '<button class="btnW" data-act="late" data-id="' + esc(id) + '" style="display:flex;align-items:center;justify-content:center;gap:10px">' + ic('plus', 2.6) + '1 NACHGEKOMMEN</button>' +
+      '<button class="btnR" data-act="undo" data-id="' + esc(id) + '">EINLASS RÜCKGÄNGIG</button><button class="btnT" data-act="close">SCHLIESSEN</button>');
     return;
   }
-  SEL = { id, plus: Number(p.plus) || 0 };
-  const price = p.type === 'TICKET' ? 'BEZAHLT' : d.freeNow ? 'FREI' : p.type === 'LIST' ? (d.priceList || '') + ' €' : 'GRATIS';
-  openSheet(top + '<div class="grid2"><div class="box"><div class="k">EINTRITT</div><div class="D" style="font-size:28px;margin-top:4px">' + price + '</div></div>' +
-    '<div class="box"><div class="k">BEGLEITUNG</div><div class="step"><button data-act="minus" aria-label="Weniger">−</button><span class="D" style="font-size:28px" id="plusV">' + SEL.plus + '</span><button data-act="plus" aria-label="Mehr">+</button></div></div></div>' +
-    '<button class="btnW" style="min-height:60px;font-size:24px" data-act="in" id="inBtn">' + inLabel() + '</button><button class="btnT" data-act="close">ABBRECHEN</button>');
+  const max = Number(p.plus) || 0;
+  SEL = { id, max, plus: max ? null : 0, type: p.type, shown: Math.max(3, max), sure: false };
+  openSheet(top + '<div class="box"><div class="k">EINTRITT</div><div class="D" style="font-size:28px;margin-top:4px" id="priceV">' + priceText(d, p.type, SEL.plus) + '</div></div>' +
+    '<div class="box"><div class="lbl" style="padding:0"><span>WIE VIELE?</span><span>' + (max ? 'ERLAUBT BIS +' + max : 'OHNE BEGLEITUNG') + '</span></div><div class="pl" id="plBox">' + plButtons() + '</div></div>' +
+    '<button class="btnW" style="min-height:60px;font-size:24px" data-act="in" id="inBtn"' + (SEL.plus === null ? ' disabled' : '') + '>' + inLabel() + '</button><button class="btnT" data-act="close">ABBRECHEN</button>');
 }
-const inLabel = () => SEL.plus ? 'EINLASS FÜR ' + (SEL.plus + 1) : 'EINLASS';
+const lateOf = (d, id) => Object.values(d.checks || {}).filter(x => String(x.id).indexOf(id + '+') === 0);
+function priceText(d, type, plus) {
+  if (type === 'TICKET') return 'BEZAHLT';
+  if (d.freeNow || type !== 'LIST') return 'FREI';
+  const per = Number(d.priceList) || 0, n = 1 + (plus || 0);
+  return plus ? (per * n) + ' €<span style="font-size:14px;color:var(--sub)"> · ' + n + ' × ' + per + ' €</span>' : per + ' €';
+}
+function plButtons() {
+  let h = '';
+  for (let i = 0; i <= SEL.shown; i++) h += '<button data-pl="' + i + '" class="' + (SEL.plus === i ? 'on' : '') + (i > SEL.max ? ' over' : '') + '">' + (i ? '+' + i : 'ALLEIN') + '</button>';
+  return h.replace('>ALLEIN<', ' style="font-size:15px">ALLEIN<') + (SEL.shown < 12 ? '<button class="more" data-pl="more">MEHR</button>' : '');
+}
+const inLabel = () => SEL.plus === null ? 'ANZAHL WÄHLEN' : SEL.plus > SEL.max && SEL.sure ? 'WIRKLICH ' + (SEL.plus + 1) + '? ÜBER KONTINGENT' : SEL.plus ? 'EINLASS FÜR ' + (SEL.plus + 1) : 'EINLASS';
 
 function postSheet(id) {
   const p = id ? PLAN.find(x => x.id === id) : { id: '', date: today(), time: '', kind: 'brand', title: '', detail: '', cta: '', repeat: '', done: false };
@@ -471,9 +501,9 @@ function postSheet(id) {
 }
 function guestForm() {
   haptic(); SEL = { typ: 'Gast' };
-  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg" style="grid-template-columns:1fr 1fr">' + [['Gast', 'GÄSTELISTE'], ['Friends List', 'FRIENDS LIST']].map(([t, l]) => '<button data-typ="' + t + '" class="' + (t === 'Gast' ? 'on' : '') + '">' + l + '</button>').join('') + '</div><div class="hint" id="typHint">Kommt kostenlos rein.</div>' +
+  openSheet('<div class="D" style="font-size:30px">GAST HINZUFÜGEN</div><div class="seg" id="typSeg" style="grid-template-columns:1fr 1fr">' + [['Gast', 'GÄSTELISTE'], ['Friends List', 'FRIENDS LIST']].map(([t, l]) => '<button data-typ="' + t + '" class="' + (t === 'Gast' ? 'on' : '') + '">' + l + '</button>').join('') + '</div><div class="hint" id="typHint">Kommt kostenlos rein, die Begleitung auch.</div>' +
     '<div class="field"><label class="k" for="gName">NAME</label><input id="gName" placeholder="Vorname N."></div>' +
-    '<div class="grid2"><div class="field"><label class="k" for="gPlus">BEGLEITUNG</label><input id="gPlus" type="number" inputmode="numeric" min="0" value="0"></div><div class="field"><label class="k" for="gNote">NOTIZ</label><input id="gNote" placeholder="optional"></div></div>' +
+    '<div class="grid2"><div class="field"><label class="k" for="gPlus">BEGLEITUNG BIS +</label><input id="gPlus" type="number" inputmode="numeric" min="0" value="0"></div><div class="field"><label class="k" for="gNote">NOTIZ</label><input id="gNote" placeholder="optional"></div></div>' +
     '<button class="btnW" data-act="saveguest">HINZUFÜGEN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
 }
 
@@ -499,11 +529,19 @@ function reviewOne(id, ok) {
 // ---------- Actions ----------
 function doIn(id) {
   const d = doorView(), p = (d.people || []).find(x => x.id === id); if (!p || d.checks[id]) return closeSheet();
+  if (SEL.plus === null) return;
+  if (SEL.plus > SEL.max && !SEL.sure) { SEL.sure = true; $('inBtn').textContent = inLabel(); return haptic('error'); }
   haptic('success'); closeSheet(); Q = '';
-  queue({ fn: 'checkIn', id, name: p.name, type: p.type, plus: SEL.plus || 0, night: d.night || NIGHT, time: nowHM() });
+  queue({ fn: 'checkIn', id, name: p.name, type: p.type, plus: SEL.plus || 0, note: SEL.plus > SEL.max ? 'ÜBER KONTINGENT +' + (SEL.plus - SEL.max) : '', night: d.night || NIGHT, time: nowHM() });
   toast(p.name + ' IST DRIN' + (SEL.plus ? ' · +' + SEL.plus : ''));
 }
-function doUndo(id) { haptic(); closeSheet(); queue({ fn: 'undo', id, night: (DOOR && DOOR.night) || NIGHT }); toast('RÜCKGÄNGIG GEMACHT'); }
+function doUndo(id) { haptic(); closeSheet(); const nt = (DOOR && DOOR.night) || NIGHT; lateOf(doorView(), id).forEach(x => queue({ fn: 'undo', id: x.id, night: nt })); queue({ fn: 'undo', id, night: nt }); toast('RÜCKGÄNGIG GEMACHT'); }
+function doLate(id) {
+  const d = doorView(), p = (d.people || []).find(x => x.id === id); if (!p) return;
+  haptic('success'); closeSheet();
+  queue({ fn: 'checkIn', id: id + '+' + Date.now(), name: p.name + ' (Begleitung)', type: p.type, plus: 0, note: 'NACHGEKOMMEN', night: d.night || NIGHT, time: nowHM() });
+  toast('+1 FÜR ' + p.name.toUpperCase() + (p.type === 'LIST' && !d.freeNow ? ' · ' + d.priceList + ' €' : ''));
+}
 function doKasse() {
   const id = 'W' + Date.now() + Math.floor(Math.random() * 1000);
   haptic('success');
@@ -527,7 +565,12 @@ function toggleDone(id) {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st],[data-rv]'); if (!el) return;
+  const el = e.target.closest('[data-pl],[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st],[data-rv]'); if (!el) return;
+  if (el.dataset.pl) {
+    if (el.dataset.pl === 'more') { SEL.shown += 4; } else { SEL.plus = Number(el.dataset.pl); SEL.sure = false; }
+    $('plBox').innerHTML = plButtons(); $('priceV').innerHTML = priceText(doorView(), SEL.type, SEL.plus || 0);
+    const b = $('inBtn'); b.disabled = SEL.plus === null; b.textContent = inLabel(); return haptic();
+  }
   if (el.dataset.rv) return reviewOne(el.dataset.rv, el.dataset.ok === '1');
   if (el.dataset.done) { e.stopPropagation(); return toggleDone(el.dataset.done); }
   if (el.dataset.g) return guestSheet(el.dataset.g);
@@ -535,7 +578,7 @@ document.addEventListener('click', e => {
   if (el.dataset.f) { haptic(); F = el.dataset.f; return render(); }
   if (el.dataset.pf) { haptic(); PF = el.dataset.pf; return render(); }
   if (el.dataset.kind) { SEL.kind = el.dataset.kind; document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b === el)); return haptic(); }
-  if (el.dataset.typ) { SEL.typ = el.dataset.typ; document.querySelectorAll('#typSeg button').forEach(b => b.classList.toggle('on', b === el)); $('typHint').textContent = SEL.typ === 'Gast' ? 'Kommt kostenlos rein.' : 'Zahlt an der Tür den Friends-List-Preis' + (DOOR && DOOR.priceList ? ' (' + DOOR.priceList + ' €).' : '.'); return haptic(); }
+  if (el.dataset.typ) { SEL.typ = el.dataset.typ; document.querySelectorAll('#typSeg button').forEach(b => b.classList.toggle('on', b === el)); $('typHint').textContent = SEL.typ === 'Gast' ? 'Kommt kostenlos rein, die Begleitung auch.' : 'Zahlt an der Tür den Friends-List-Preis' + (DOOR && DOOR.priceList ? ' (' + DOOR.priceList + ' €)' : '') + ', jede Begleitung genauso.'; return haptic(); }
   if (el.dataset.st) {
     const g = (doorView().people || []).find(x => x.id === el.dataset.st); if (!g) return;
     const nx = /zugesagt/i.test(g.status) ? 'Abgesagt' : /abgesagt/i.test(g.status) ? 'Offen' : 'Zugesagt';
@@ -551,6 +594,7 @@ document.addEventListener('click', e => {
   if (a === 'kasse') return doKasse();
   if (a === 'in') return doIn(SEL.id);
   if (a === 'undo') return doUndo(el.dataset.id);
+  if (a === 'late') return doLate(el.dataset.id);
   if (a === 'plus' || a === 'minus') { SEL.plus = Math.max(0, Math.min(20, SEL.plus + (a === 'plus' ? 1 : -1))); $('plusV').textContent = SEL.plus; $('inBtn').textContent = inLabel(); return haptic(); }
   if (a === 'newpost') return postSheet('');
   if (a === 'savepost') return savePost();
