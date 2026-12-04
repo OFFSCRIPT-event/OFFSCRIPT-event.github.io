@@ -89,7 +89,7 @@ section { max-width: 760px; margin: 0 auto; padding: clamp(56px, 11vw, 96px) 0; 
 .archive span:last-child { transition: transform .2s; }
 .archive:hover span:last-child { transform: translateX(8px); }
 
-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; max-width: 760px; margin: 0 auto;
+footer { display: flex; justify-content: center; text-align: center; flex-wrap: wrap; gap: 14px 32px; max-width: 760px; margin: 0 auto;
   padding: 40px var(--pad) calc(40px + env(safe-area-inset-bottom)); font-size: 12px; }
 footer a:hover { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .btn, .archive span { transition: none; } }

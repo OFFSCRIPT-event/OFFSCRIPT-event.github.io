@@ -1,0 +1,70 @@
+/* Archiv: jede Nacht als Kapsel in ihrem eigenen Original-Look. Seitenrahmen kommt aus unscripted.css. */
+@font-face { font-family:"Archivo X"; src:url(archivo-black.woff2) format("woff2"); font-weight:900; font-display:swap; }
+@font-face { font-family:"Archivo M"; src:url(archivo-med.woff2) format("woff2"); font-weight:500; font-display:swap; }
+@font-face { font-family:"Anton N2"; src:url(n2/anton.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"Space Mono N2"; src:url(n2/spacemono-bold.woff2) format("woff2"); font-weight:700; font-display:swap; }
+
+.wrap.wide { max-width:980px; }
+.caps { display:flex; flex-direction:column; gap:16px; }
+.cap { position:relative; overflow:hidden; border-radius:22px; isolation:isolate; }
+.cap summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; padding:14px; position:relative; }
+.cap summary::-webkit-details-marker { display:none; }
+.cap .fly { width:92px; aspect-ratio:3/4; object-fit:cover; border-radius:10px; box-shadow:0 10px 24px rgba(0,0,0,.5); }
+.cap .info { display:flex; flex-direction:column; gap:6px; }
+.cap .d { font-size:clamp(46px,13vw,84px); line-height:.9; padding-right:40px; }
+.cap .t { font-size:13px; line-height:1.3; }
+.cap .lu { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:18px; line-height:1.1; }
+.cap .lu i { font-style:normal; font-size:10px; letter-spacing:.18em; align-self:center; opacity:.7; }
+.cap .m { font-size:10px; letter-spacing:.14em; line-height:1.4; opacity:.75; }
+.cap .tg { position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; transition:transform .25s; }
+.cap .tg svg { width:16px; height:16px; }
+.cap[open] .tg { transform:rotate(180deg); }
+.cap .body { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; padding:10px 14px 22px; }
+.cap .line { font-size:clamp(20px,5.4vw,30px); line-height:1.05; }
+.cap .tape { width:min(100%,380px); aspect-ratio:9/16; justify-self:center; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+.cap .tape video { width:100%; height:100%; object-fit:cover; display:block; }
+.cap .lbl { font-size:12px; letter-spacing:.2em; margin-bottom:12px; display:flex; align-items:center; gap:12px; }
+.cap .lbl::after { content:""; flex:1; height:2px; }
+.cap .names { font-size:clamp(40px,12vw,84px); line-height:.92; }
+.cap .stills { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -14px; padding:0 14px 4px; scrollbar-width:none; }
+.cap .stills::-webkit-scrollbar { display:none; }
+.cap .stills img { flex:0 0 72%; width:72%; height:auto; aspect-ratio:4/5; object-fit:cover; scroll-snap-align:center; border-radius:10px; }
+.cap .pics { justify-self:start; display:inline-flex; align-items:center; gap:10px; padding:14px 20px; border-radius:999px; text-decoration:none; font-size:13px; letter-spacing:.1em; }
+.cap .end { text-align:center; font-size:10px; letter-spacing:.3em; opacity:.6; padding-top:4px; }
+
+/* Nacht 1 · 23.10.: Schwarz, rotes Raster, abgenutzte Archivo */
+.n1 { --c:#E8252E; background:#0E0E0E; color:#F2F0EA; border:2px solid var(--c); font-family:"Archivo M",system-ui,sans-serif; font-weight:500; }
+.n1::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.8;
+  background-image:linear-gradient(to right,rgba(232,37,46,.28) 1.5px,transparent 1.5px),linear-gradient(to bottom,rgba(232,37,46,.28) 1.5px,transparent 1.5px);
+  background-size:44px 44px; -webkit-mask-image:linear-gradient(#000,transparent 75%); mask-image:linear-gradient(#000,transparent 75%); }
+.n1 .d, .n1 .lu, .n1 .line, .n1 .names, .n1 .lbl, .n1 .pics, .n1 .m, .n1 .end { font-family:"Archivo X","Arial Black",sans-serif; font-weight:900; text-transform:uppercase; }
+.n1 .d, .n1 .names, .n1 .line { -webkit-mask-image:url(wear.png); mask-image:url(wear.png); -webkit-mask-size:9em; mask-size:9em; }
+.n1 .d { color:var(--c); letter-spacing:.01em; font-size:clamp(38px,10.5vw,76px); }
+.n1 .lu i, .n1 .lbl { color:var(--c); }
+.n1 .lbl::after { background:var(--c); }
+.n1 .tg { background:var(--c); color:#0E0E0E; }
+.n1 .pics { background:var(--c); color:#0E0E0E; }
+
+/* Nacht 2 · 21.11.: Himmel, Lavendel, gelbes Oval, Anton + Space Mono */
+.n2 { --c:#F3C641; background:linear-gradient(170deg,#2a2690 0%,#221F7A 35%,#17145A 100%); color:#CFC6F5; border:2px solid var(--c); font-family:"Space Mono N2",ui-monospace,monospace; font-weight:700; text-transform:uppercase; }
+.n2::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.35; background:url(n2/sky-wide.webp) center top/cover no-repeat;
+  -webkit-mask-image:linear-gradient(#000,transparent 60%); mask-image:linear-gradient(#000,transparent 60%); }
+.n2 .d, .n2 .lu, .n2 .line, .n2 .names { font-family:"Anton N2",Impact,sans-serif; font-weight:400; }
+.n2 .d { color:var(--c); }
+.n2 .line, .n2 .names { color:#F6F3FF; }
+.n2 .lu i, .n2 .lbl { color:var(--c); font-family:"Space Mono N2",monospace; }
+.n2 .lbl::after { background:var(--c); }
+.n2 .tg { background:var(--c); color:#18144A; }
+.n2 .pics { background:var(--c); color:#18144A; }
+
+.cap summary:focus-visible { outline:2px solid #fff; outline-offset:-4px; border-radius:22px; }
+@media (min-width:760px) {
+  .cap summary { padding:18px; gap:22px; }
+  .cap .fly { width:120px; }
+  .cap .body { grid-template-columns:minmax(0,1fr) 340px; column-gap:40px; padding:10px 22px 26px; align-items:start; }
+  .cap .tape { grid-column:2; grid-row:1 / span 3; }
+  .cap .stills { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,1fr); overflow:visible; margin:0; padding:0; }
+  .cap .stills img { width:100%; }
+  .cap .end { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) { .cap .tg { transition:none; } }
