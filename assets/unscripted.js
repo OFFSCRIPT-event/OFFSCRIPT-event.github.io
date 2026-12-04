@@ -21,5 +21,25 @@ var UNS = (function () {
       im.src = url;
     });
   }
-  return { api: api, img: img, fallback: fallback, shrink: shrink };
+  // Upload an ein <input type=file> hängen (für /drop und /unscripted)
+  function bindDrop(input, pick, st) {
+    function say(t, bad) { st.textContent = t; st.className = 'status' + (bad ? ' bad' : ''); }
+    input.addEventListener('change', async function () {
+      var files = Array.prototype.slice.call(input.files || []).slice(0, 30); input.value = '';
+      if (!files.length) return;
+      pick.style.pointerEvents = 'none'; pick.style.opacity = '.6';
+      var done = 0, fail = 0;
+      for (var i = 0; i < files.length; i++) {
+        say('Uploading ' + (i + 1) + ' / ' + files.length + ' …');
+        try {
+          var full = await shrink(files[i], 1600, 0.82), thumb = await shrink(files[i], 480, 0.7);
+          await api('uploadPhoto', [full, thumb]); done++;
+        } catch (e) { fail++; }
+      }
+      pick.style.pointerEvents = ''; pick.style.opacity = '';
+      if (done) say('Done. ' + done + (done === 1 ? ' pic' : ' pics') + ' dropped. You\'ll see them here once checked.' + (fail ? ' ' + fail + ' failed, try again.' : ''));
+      else say('Upload failed. Check your connection and try again.', true);
+    });
+  }
+  return { api: api, img: img, fallback: fallback, shrink: shrink, bindDrop: bindDrop };
 })();
