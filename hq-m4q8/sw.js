@@ -1,7 +1,7 @@
 // OFFSCRIPT HQ: the page itself always comes fresh from the network when online (so updates show at once),
 // the cached copy is only the fallback without signal. Icons and manifest are served from the cache.
 // The guest list data (Apps Script) always goes to the network.
-const CACHE = 'hq-v11';
+const CACHE = 'hq-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './logo.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
