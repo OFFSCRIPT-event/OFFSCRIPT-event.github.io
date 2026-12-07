@@ -54,10 +54,10 @@
   .panel { border-radius:20px; overflow:hidden; }
   .row { display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; border-top:1px solid var(--line); padding:10px 14px; text-align:left; min-height:54px; }
   .row:first-child { border-top:0; }
-  .date { width:46px; flex:none; font-size:11px; font-weight:700; line-height:1.3; }
+  .date { width:48px; flex:none; font-size:11px; font-weight:700; line-height:1.3; }
   .date span { color:var(--sub); }
   .ttl { font-family:var(--D); font-size:18px; line-height:1.1; text-transform:uppercase; }
-  .meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:3px; font-size:9px; font-weight:700; letter-spacing:.12em; color:var(--sub); text-transform:uppercase; }
+  .meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:3px; font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--sub); text-transform:uppercase; }
   .pip { width:8px; height:8px; border-radius:50%; flex:none; }
   .p-event { background:var(--a1); } .p-brand { background:#fff; } .p-door { border:1.5px solid #fff; } .p-night { background:var(--warn); } .p-todo { background:#8e8e93; }
   .chk { width:28px; height:28px; flex:none; border-radius:50%; border:1.5px solid #3a3a3f; display:flex; align-items:center; justify-content:center; background:none; padding:0; }
@@ -142,7 +142,7 @@
   nav .badge { position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 5px; border-radius:9px; background:var(--warn); color:#fff; font-size:9px; line-height:17px; letter-spacing:0; }
   .stat .sh { display:flex; justify-content:space-between; align-items:center; color:var(--sub); }
   .stat .sh .ico { width:14px; height:14px; opacity:.8; }
-  .stat .s { font-size:9px; font-weight:700; letter-spacing:.08em; color:var(--faint); margin-top:3px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .s { font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--faint); margin-top:3px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .btnG { display:inline-flex; align-items:center; gap:7px; }
   .btnG .ico { width:14px; height:14px; }
   .ebox { padding:26px 18px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; color:var(--sub); font-size:12px; line-height:1.5; }
@@ -167,6 +167,34 @@
   .btnW:disabled { opacity:.35; }
   .late { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .btnAll { width:100%; min-height:48px; border:0; border-radius:14px; background:#fff; color:#0e0e0e; font-size:12px; font-weight:700; letter-spacing:.12em; display:flex; align-items:center; justify-content:center; gap:8px; }
+  /* Einheitliche Kopfzeile und Plan-Zeilen */
+  .tr { display:flex; align-items:center; gap:8px; }
+  .top .pill { min-height:40px; padding:0 14px; } .top button.pill { color:#fff; } .top .pill .ico { width:13px; height:13px; }
+  .h1 .k { font-family:var(--M); margin-left:8px; vertical-align:4px; }
+  .date.now { color:#fff; } .date.now b { display:inline-block; background:#fff; color:#0e0e0e; border-radius:5px; padding:0 4px; margin-left:-4px; }
+  .date.od, .od { color:var(--warn); } .date.od span { color:var(--warn); opacity:.7; }
+  .meta.one { flex-wrap:nowrap; } .meta.one > span:last-child { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .th.ph { display:grid; place-items:center; color:var(--faint); background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.08); } .th.ph .ico { width:15px; height:15px; }
+  .row .chk { position:relative; } .row .chk::after { content:""; position:absolute; inset:-12px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; }
+  .nsel { position:relative; display:flex; align-items:center; gap:10px; min-height:48px; padding:0 16px; border-radius:16px; font-size:11px; font-weight:700; letter-spacing:.12em; }
+  .nsel select { position:absolute; inset:0; width:100%; opacity:0; font-size:16px; }
+  /* Zahlen */
+  .bar { height:8px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; } .bar i { display:block; height:100%; border-radius:4px; background:#fff; }
+  button.cd { display:block; width:100%; text-align:left; }
+  .cd .bar i { background:var(--a1); }
+  .bel { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:10px; font-weight:700; letter-spacing:.06em; white-space:nowrap; }
+  .card { border-radius:20px; padding:16px; }
+  .big { font-family:var(--D); font-size:56px; line-height:1; margin:8px 0 14px; }
+  .hb { padding:11px 16px; border-top:1px solid var(--line); } .hb > div:first-child { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:7px; }
+  .hb .ttl { font-size:16px; } .hb .nr { font-size:12px; font-weight:700; white-space:nowrap; } .hb .nr span { color:var(--sub); }
+  .cols { display:flex; align-items:flex-end; gap:2px; height:118px; padding:0 14px; border-bottom:1px solid var(--line); }
+  .cols button { flex:1; height:100%; border:0; background:none; padding:0; display:flex; align-items:flex-end; justify-content:center; } .cols i { display:block; width:100%; max-width:24px; background:rgba(255,255,255,.34); border-radius:4px 4px 0 0; } .cols .on i { background:#fff; }
+  .colx { display:flex; justify-content:space-between; padding:7px 14px 14px; font-size:10px; font-weight:700; color:var(--sub); }
+  .cmp { width:100%; border-collapse:collapse; font-size:12px; font-weight:700; } .cmp th, .cmp td { padding:11px 6px; text-align:right; border-top:1px solid var(--line); white-space:nowrap; } .cmp tr:first-child th { border-top:0; vertical-align:bottom; }
+  .cmp th:first-child { text-align:left; padding-left:16px; font-size:10px; letter-spacing:.08em; color:var(--sub); } .cmp th:last-child, .cmp td:last-child { padding-right:16px; }
+  .cmp button { border:0; background:none; padding:0; font-family:var(--D); font-weight:400; font-size:15px; line-height:1.15; text-transform:uppercase; white-space:normal; text-align:right; } .cmp button span { display:block; font-family:var(--M); font-size:10px; font-weight:700; color:var(--sub); }
+  .cmp .sum td { font-family:var(--D); font-weight:400; font-size:20px; } .cmp .sum th { color:#fff; }
   /* Dateien an den Karten */
   .th { width:34px; height:46px; object-fit:cover; border-radius:8px; flex:none; background:#141416; border:1px solid rgba(255,255,255,.14); }
   .fprev { position:relative; display:flex; justify-content:center; gap:10px; width:100%; padding:14px; border:0; border-radius:20px; background:rgba(0,0,0,.35); }
@@ -219,6 +247,7 @@ const WD = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA'];
 let PIN = store.get('hqPin', ''), ROLE = store.get('hqRole', ''), TAB = store.get('hqTab', 'heute');
 let NIGHTS = store.get('hqNights', []), NIGHT = store.get('hqNight', ''), DOOR = store.get('hqDoor', null), PLAN = store.get('hqPlan', []);
 let PEEK = { n: -1, src: [] }, PHOTOS = store.get('hqPhotos', { pending: 0, approved: 0 }), LOADING = true, QUEUE = store.get('hqQueue', []), ONLINE = true, Q = '', F = 'open', PF = 'all', SHOWOLD = false, timer = null, busy = false;
+let VIEW = '', VDOOR = null, NUM = store.get('hqNum', null), numAt = 0, ZT = '', BAR = {};   // VIEW: Nacht, die unter Gäste angesehen wird. Die Tür läuft immer auf NIGHT.
 
 // ---------- Helpers ----------
 async function api(fn, ...args) {
@@ -239,13 +268,18 @@ function toast(t, ok = true, undoFn = null) {
   el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), undoFn ? 4000 : ok ? 1600 : 2800);
 }
 $('toastB').onclick = () => { $('toast').classList.remove('on'); if (toastUndo) toastUndo(); toastUndo = null; };
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const nightDay = () => ymd(new Date(Date.now() - 10 * 36e5));   // eine Nacht läuft bis 10 Uhr am nächsten Morgen
 const nowHM = () => new Date().toTimeString().slice(0, 5);
 const dd = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '';
 const wd = s => s ? WD[new Date(s + 'T12:00:00').getDay()] : '';
 const norm = s => String(s).toLowerCase().replace(/ı/g, 'i').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
-function nightNow() { const t = today(); return NIGHTS.find(n => n.id === NIGHT) || NIGHTS.find(n => n.date >= t) || NIGHTS[NIGHTS.length - 1] || null; }
-function nextNight() { const t = today(); return NIGHTS.find(n => n.date >= t) || null; }
+function nextNight() { const t = nightDay(); return NIGHTS.find(n => n.date >= t) || null; }
+function doorNight() { return nextNight() || NIGHTS[NIGHTS.length - 1] || null; }
+function viewNight() { return NIGHTS.find(n => n.id === VIEW) || doorNight(); }
+function setNight() { const n = doorNight(); if (n) NIGHT = n.id; if (DOOR && DOOR.night && DOOR.night !== NIGHT) DOOR = null; }
 function accent(n) { const s = document.documentElement.style; s.setProperty('--a1', (n && n.accent) || '#d6b46a'); s.setProperty('--a2', (n && n.accent2) || '#13261b'); }
 function saveAll() { store.set('hqNights', NIGHTS); store.set('hqNight', NIGHT); store.set('hqDoor', DOOR); store.set('hqPlan', PLAN); store.set('hqQueue', QUEUE); }
 
@@ -264,11 +298,12 @@ async function login() {
 $('pinGo').onclick = login;
 $('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('pinIn').addEventListener('input', e => { $('pinErr').className = 'err'; $('pinErr').textContent = ''; if (e.target.value.trim().length === 6) login(); });
-function logout() { ['hqPin', 'hqRole', 'hqDoor', 'hqPlan', 'hqFKey', 'hqFiles'].forEach(store.del); location.reload(); }
+function logout() { ['hqPin', 'hqRole', 'hqDoor', 'hqPlan', 'hqFKey', 'hqFiles', 'hqNum'].forEach(store.del); location.reload(); }
 
 function start() {
   $('loginV').style.display = 'none'; $('shell').style.display = 'flex';
   if (ROLE !== 'admin') TAB = 'tuer';
+  setNight();
   $('nav').style.display = ROLE === 'admin' ? 'grid' : 'none';
   render(); refresh(true);
   if (!timer) timer = setInterval(() => refresh(false), 8000);
@@ -277,11 +312,13 @@ async function refresh(full) {
   if (busy) return; busy = true;
   try {
     if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
-    if (!NIGHT || !NIGHTS.find(n => n.id === NIGHT)) { const n = nightNow(); NIGHT = n ? n.id : ''; }
+    setNight();
     if (ROLE === 'admin' && (full || TAB !== 'tuer')) { setPlan(await api('getPlan')); render(); }
     if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); if (PHOTOS.pending && PHOTOS.pending !== PEEK.n) { const l = await api('listPhotos'); PEEK = { n: PHOTOS.pending, src: l.slice(0, 3).map(x => x.src) }; } } catch (e) {} }
     await flush();
     DOOR = await api('getState', NIGHT);
+    if (VIEW && VIEW !== NIGHT) { const v = VIEW, r = await api('getState', v); if (v === VIEW) VDOOR = r; }
+    if (ROLE === 'admin' && Date.now() - numAt > 60000) await loadNum();
     ONLINE = true; LOADING = false; saveAll();
   } catch (e) {
     if (e.server && e.message === 'PIN') return logout();
@@ -307,23 +344,25 @@ async function flush() {
     } catch (e) { ONLINE = false; break; }
   }
 }
-function doorView() {   // server state + queued changes
-  const d = DOOR || { people: [], checks: {}, walkins: [], linked: true };
+function doorView(src) {   // server state + queued changes + Eventbrite-Scans
+  const d = src || DOOR || { people: [], checks: {}, walkins: [], linked: true };
   const checks = Object.assign({}, d.checks); let walkins = (d.walkins || []).slice();
   QUEUE.filter(o => o.night === (d.night || NIGHT)).forEach(o => {
     if (o.fn === 'checkIn') { if (!checks[o.id]) { checks[o.id] = { id: o.id, name: o.name, type: o.type, time: o.time, plus: o.plus || 0, pend: 1 }; if (o.type === 'FULL') walkins.push(checks[o.id]); } }
     else { delete checks[o.id]; walkins = walkins.filter(w => w.id !== o.id); }
   });
+  (d.people || []).forEach(p => { if (p.scan && !checks[p.id]) checks[p.id] = { id: p.id, name: p.name, type: p.type, time: p.scanAt || '', plus: 0, scan: 1 }; });
   return Object.assign({}, d, { checks, walkins });
 }
+const viewState = () => VIEW && VIEW !== NIGHT ? doorView(VDOOR || { people: [], checks: {}, walkins: [], linked: true, night: VIEW }) : doorView();
 
 // ---------- Render ----------
 function render() {
-  accent(nextNight() || nightNow());
+  accent(doorNight());
   document.body.classList.toggle('dark', TAB === 'tuer');
   const NAV = { heute: ['home', 'HEUTE'], tuer: ['door', 'TÜR'], plan: ['cal', 'PLAN'], gaeste: ['users', 'GÄSTE'] };
-  document.querySelectorAll('nav button').forEach(b => { const [i, l] = NAV[b.dataset.t]; b.innerHTML = ic(i, TAB === b.dataset.t ? 2.4 : 2) + l + (b.dataset.t === 'gaeste' && PHOTOS.pending ? '<span class="badge">' + PHOTOS.pending + '</span>' : ''); b.classList.toggle('on', b.dataset.t === TAB); });
-  const html = TAB === 'heute' ? vHeute() : TAB === 'plan' ? vPlan() : TAB === 'gaeste' ? vGaeste() : vTuer();
+  document.querySelectorAll('nav button').forEach(b => { const [i, l] = NAV[b.dataset.t]; b.innerHTML = ic(i, TAB === b.dataset.t ? 2.4 : 2) + l + (b.dataset.t === 'gaeste' && PHOTOS.pending ? '<span class="badge">' + PHOTOS.pending + '</span>' : ''); b.classList.toggle('on', b.dataset.t === (TAB === 'zahlen' ? 'heute' : TAB)); });
+  const html = TAB === 'heute' ? vHeute() : TAB === 'plan' ? vPlan() : TAB === 'gaeste' ? vGaeste() : TAB === 'zahlen' ? vZahlen() : vTuer();
   const keep = document.activeElement && document.activeElement.id === 'q';
   $('appV').innerHTML = html;
   if (keep) { const q = $('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -334,35 +373,40 @@ function syncPill() {
   if (LOADING) return '<span class="pill gl wait"><span class="dot"></span>LÄDT</span>';
   return ONLINE ? '<span class="pill gl"><span class="dot"></span>SYNC</span>' : '<span class="pill gl off"><span class="dot"></span>OFFLINE</span>';
 }
-document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === TAB) return; haptic(); TAB = b.dataset.t; store.set('hqTab', TAB); $('scroller').scrollTop = 0; render(); if (TAB !== 'tuer') refresh(false); });
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === TAB) return; haptic(); TAB = b.dataset.t; VIEW = ''; VDOOR = null; store.set('hqTab', TAB); $('scroller').scrollTop = 0; render(); if (TAB !== 'tuer') refresh(false); });
 
-function upcoming(n) { const t = today(); return PLAN.filter(p => !p.done && p.date && (p.date >= t || p.kind === 'todo')).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, n); }
-function boardRows(list) {
-  const t = today();
-  return list.map(p => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + dd(p.date) + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div>' + thumbOf(p.id) + '<div style="flex:1"><div class="ttl">' + esc(p.title) + '</div></div>' +
-    (p.date === t ? '<span class="tag w">HEUTE</span>' : '<span class="tag">' + (KIND[p.kind] || 'POST') + '</span>') + '</button>').join('');
+const KI = { todo: 'check', event: 'ticket', brand: 'img', door: 'door', night: 'home' };
+const byDate = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+const isLate = p => !p.done && !!p.date && p.date < today();
+const head = (left, extra) => '<div class="top"><div class="h1">' + left + '</div><div class="tr">' + (extra || '') + syncPill() + '</div></div>';
+function planRow(p) {   // eine Zeile, überall gleich: Datum · Bild · Titel · Haken
+  const now = p.date === today(), od = isLate(p), w = now ? 'HEUTE' : p.date === plusDays(1) ? 'MORGEN' : p.date ? dd(p.date) + '.' : '—';
+  const info = [od ? '<span class="od">ÜBERFÄLLIG</span>' : '', KIND[p.kind] || 'POST', od ? '' : esc(p.repeat), od ? '' : esc(p.cta)].filter(Boolean).join(' · ');
+  return '<button class="row" data-post="' + esc(p.id) + '"><div class="date' + (od ? ' od' : now && !p.done ? ' now' : '') + '"><b>' + w + '</b><br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div>' + thumbOf(p) +
+    '<div style="flex:1"><div class="ttl"' + (p.done ? ' style="color:var(--faint);text-decoration:line-through"' : '') + '>' + esc(p.title) + '</div><div class="meta one"><span class="pip p-' + esc(p.kind) + '"></span><span>' + info + '</span></div></div>' +
+    '<span class="chk' + (p.done ? ' on' : '') + '" data-done="' + esc(p.id) + '" role="checkbox" aria-checked="' + !!p.done + '" aria-label="Erledigt">' + (p.done ? CHECK('#0e0e0e') : '') + '</span></button>';
 }
 
 const statT = (k, i, v, sub) => '<div class="gl stat"><div class="sh"><span class="k">' + k + '</span>' + ic(i) + '</div><div class="v">' + v + '</div><div class="s">' + sub + '</div></div>';
 function vHeute() {
   const n = nextNight(), t = today();
-  const days = n ? Math.round((new Date(n.date + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5) : null;
+  const days = n ? Math.max(0, Math.round((new Date(n.date + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5)) : null;
   const dv = doorView(), people = dv.people || [];
-  const done = PLAN.filter(p => p.done).length, tk = people.filter(p => p.type !== 'GUEST'), gs = people.filter(p => p.type === 'GUEST');
+  const done = PLAN.filter(p => p.done).length, tk = people.filter(p => p.type === 'TICKET'), gs = people.filter(p => p.type !== 'TICKET');
   const digits = days === null ? '' : days === 0 ? '<div class="D" style="font-size:64px;line-height:1">HEUTE</div>' :
     String(days).split('').map(c => '<div class="flap"><b class="gt">' + c + '</b></div>').join('');
-  const card = n ? '<div class="cd" style="background:radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--a1) 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, var(--a2) 0%, #060807 100%);border-color:color-mix(in srgb, var(--a1) 45%, transparent)">' +
+  const z = n && NUM ? nightSum(n) : null;
+  const card = n ? '<' + (z ? 'button data-act="zahlen"' : 'div') + ' class="cd" style="background:radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--a1) 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, var(--a2) 0%, #060807 100%);border-color:color-mix(in srgb, var(--a1) 45%, transparent)">' +
       '<div class="k" style="letter-spacing:.3em;color:var(--a1)">' + n.name.toUpperCase().split('').map(c => c === ' ' ? '\u00a0\u00a0' : esc(c)).join(' ') + '</div><div class="row2"><div style="display:flex;gap:6px">' + digits + '</div>' +
-      (days ? '<div style="padding-bottom:4px"><div class="D" style="font-size:28px">' + (days === 1 ? 'TAG' : 'TAGE') + '</div><div style="font-size:11px;font-weight:700;line-height:1.4;margin-top:4px;color:color-mix(in srgb, var(--a1) 70%, #fff)">' + wd(n.date) + ' ' + dd(n.date) + '.<br>' + esc(n.venue).toUpperCase() + '</div></div>' : '') + '</div></div>'
+      (days ? '<div style="padding-bottom:4px"><div class="D" style="font-size:28px">' + (days === 1 ? 'TAG' : 'TAGE') + '</div><div style="font-size:11px;font-weight:700;line-height:1.4;margin-top:4px;color:color-mix(in srgb, var(--a1) 70%, #fff)">' + wd(n.date) + ' ' + dd(n.date) + '.<br>' + esc(n.venue).toUpperCase() + '</div></div>' : '') + '</div>' + (z ? '<div style="margin-top:16px">' + beBar(z) + '</div></button>' : '</div>')
     : '<div class="cd gl"><div class="k">NÄCHSTE NACHT</div><div class="empty" style="text-align:left;padding:10px 0 0">' + (LOADING ? 'Lädt …' : 'Noch keine Nacht eingetragen. In der Tabelle OFFSCRIPT HQ › Nächte.') + '</div></div>';
-  const list = upcoming(5);
-  return '<div class="top"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:128px;height:62px"></div>' + syncPill() + '</div>' + card +
-    '<div class="grid3">' + statT('PLAN', 'cal', done + '<span>/' + PLAN.length + '</span>', PLAN.length - done ? (PLAN.length - done) + ' offen' : 'alles erledigt') +
+  const over = PLAN.filter(isLate).sort(byDate), list = over.concat(PLAN.filter(p => !p.done && p.date && p.date >= t).sort(byDate).slice(0, 5));
+  return '<div class="top"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:104px;height:50px"></div><div class="tr">' + syncPill() + '</div></div>' + card +
+    (z ? '' : '<div class="grid3">' + statT('PLAN', 'cal', done + '<span>/' + PLAN.length + '</span>', PLAN.length - done ? (PLAN.length - done) + ' offen' : 'alles erledigt') +
     statT('TICKETS', 'ticket', tk.length, tk.length ? tk.filter(p => dv.checks[p.id]).length + ' drin' : 'noch keine') +
-    statT('GÄSTE', 'users', gs.length, gs.length ? gs.filter(p => dv.checks[p.id]).length + ' drin' : 'noch keine') + '</div>' +
-    (PHOTOS.pending ? '<button class="gl panel row" data-act="review" style="border-top:0;padding:12px 14px">' + (PEEK.src.length ? '<span class="peek">' + PEEK.src.map(s => '<img alt="" src="' + esc(s) + '">').join('') + '</span>' : '<span class="uns-ic">' + ic('img') + '</span>') + '<div style="flex:1"><div class="k">UNSCRIPTED</div><div class="ttl" style="margin-top:4px">' + PHOTOS.pending + (PHOTOS.pending === 1 ? ' NEUES FOTO' : ' NEUE FOTOS') + '</div></div><span class="tag w">PRÜFEN</span></button>' : '') +
-    '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>NÄCHSTE POSTS</span><span>STATUS</span></div>' +
-    (list.length ? boardRows(list) : LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Nichts geplant.<br>Im Plan mit + POST anlegen.')) + '</div>';
+    statT('LISTEN', 'users', gs.length, gs.length ? gs.filter(p => dv.checks[p.id]).length + ' drin' : 'noch keine') + '</div>') +
+    '<div class="gl panel"><div class="lbl" style="padding:12px 16px 8px"><span>ALS NÄCHSTES</span>' + (over.length ? '<span class="od">' + over.length + ' ÜBERFÄLLIG</span>' : '') + '</div>' +
+    (list.length ? list.map(planRow).join('').replace('class="row"', 'class="row" style="border-top:1px solid var(--line)"') : LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Nichts geplant.<br>Im Plan mit + NEU anlegen.')) + '</div>';
 }
 const style = document.createElement('style');
 style.textContent = '.gt{background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--a1) 85%,#fff) 40%,color-mix(in srgb,var(--a1) 55%,#000) 52%,color-mix(in srgb,var(--a1) 35%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}';
@@ -370,14 +414,14 @@ document.head.appendChild(style);
 
 function vTuer() {
   const d = doorView(), c = d.checks, people = d.people || [];
-  const fr = people.filter(p => p.type !== 'GUEST'), gu = people.filter(p => p.type === 'GUEST');
+  const fr = people.filter(p => p.type === 'TICKET'), gu = people.filter(p => p.type !== 'TICKET');
   const plus = x => 1 + (Number(x.plus) || 0);
   const inside = Object.values(c).reduce((s, x) => s + plus(x), 0);
   const frIn = fr.filter(p => c[p.id]).length, guIn = gu.filter(p => c[p.id]).length;
-  const n = nightNow();
-  let head = '<div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="chrome" role="img" aria-label="OFFSCRIPT" style="width:84px;height:41px"></div><span class="D" style="font-size:22px">TÜR</span></div>' + syncPill() + '</div>';
-  if (!DOOR) return head + '<div class="gl panel"><div class="empty">Liste lädt …</div></div>';
-  if (d.linked === false) return head + '<div class="gl panel"><div class="empty">Für ' + esc(n ? n.name : 'diese Nacht') + ' ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>' + (ROLE !== 'admin' ? '<button class="btnT" data-act="logout">ABMELDEN</button>' : '');
+  const n = doorNight();
+  const top = head('TÜR' + (n ? '<span class="k">' + esc(n.name) + '</span>' : ''));
+  if (!DOOR) return top + '<div class="gl panel"><div class="empty">Liste lädt …</div></div>';
+  if (d.linked === false) return top + '<div class="gl panel"><div class="empty">Für ' + esc(n ? n.name : 'diese Nacht') + ' ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>' + (ROLE !== 'admin' ? '<button class="btnT" data-act="logout">ABMELDEN</button>' : '');
   const q = norm(Q.trim());
   let base = people.map(p => Object.assign({}, p, { chk: c[p.id] }));
   if (q) base = base.filter(r => norm(r.name).indexOf(q) > -1);
@@ -385,12 +429,12 @@ function vTuer() {
   let rows = F === 'open' ? open : F === 'in' ? inn : base;
   rows.sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const tp = r => '<span class="tp ' + (r.type === 'LIST' ? 'l' : r.type === 'TICKET' ? 't' : 'g') + '"></span>';
-  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.chk ? ((n => n ? ' · +' + n : '')((Number(r.chk.plus) || 0) + lateOf(d, r.id).length)) + ' · ' + esc(r.chk.time) : r.plus ? ' · BIS +' + r.plus : '');
+  const sub = r => (r.type === 'LIST' ? 'FRIENDS LIST' : r.type === 'TICKET' ? esc(r.sub || 'TICKET').toUpperCase() : 'GÄSTELISTE' + (r.sub ? ' · ' + esc(r.sub).toUpperCase() : '')) + (r.chk ? ((n => n ? ' · +' + n : '')((Number(r.chk.plus) || 0) + lateOf(d, r.id).length)) + (r.chk.scan ? ' · QR' : '') + (r.chk.time ? ' · ' + esc(r.chk.time) : '') : r.plus ? ' · BIS +' + r.plus : '');
   const list = rows.length ? rows.map(r => '<button class="guest' + (r.chk ? ' in' : '') + (r.chk && r.chk.pend ? ' pend' : '') + '" data-g="' + esc(r.id) + '"><div style="flex:1"><div class="n">' + esc(r.name) + '</div><div class="meta">' + tp(r) + sub(r) + '</div></div><div class="chk' + (r.chk ? ' on' : '') + '">' + (r.chk ? CHECK('#0e0e0e') : '') + '</div></button>').join('')
     : (q ? ebox('search', 'Niemand mit „' + esc(Q.trim()) + '“ gefunden.') : F === 'in' ? ebox('door', 'Noch niemand drin.') : ebox('check', 'Alle sind drin.'));
-  return head +
+  return top +
     '<div class="grid4"><div class="gl stat"><div class="k">DRIN</div><div class="v">' + inside + '</div></div><div class="gl stat"><div class="k">TICKETS</div><div class="v">' + frIn + '<span>/' + fr.length + '</span></div></div>' +
-    '<div class="gl stat"><div class="k">GÄSTE</div><div class="v">' + guIn + '<span>/' + gu.length + '</span></div></div><div class="gl stat"><div class="k">KASSE</div><div class="v">' + d.walkins.length + '</div></div></div>' +
+    '<div class="gl stat"><div class="k">LISTEN</div><div class="v">' + guIn + '<span>/' + gu.length + '</span></div></div><div class="gl stat"><div class="k">KASSE</div><div class="v">' + d.walkins.length + '</div></div></div>' +
     '<button class="btnW" data-act="kasse" style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 0 10px"><span style="display:flex;align-items:center;gap:12px"><span class="kasse-ic">' + ic('plus', 2.6) + '</span>+1 ABENDKASSE</span><span style="font-family:var(--M);font-size:10px;font-weight:700;letter-spacing:.12em">' + (d.freeNow ? 'FREI BIS ' + esc(d.freeUntil) : (d.priceFull || '') + ' €') + '</span></button>' +
     '<div class="stick"><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="NAME SUCHEN" autocomplete="off" value="' + esc(Q) + '" aria-label="Name suchen"></label>' +
     '<div class="tabs2"><button data-f="open" class="' + (F === 'open' ? 'on' : '') + '">OFFEN ' + open.length + '</button><button data-f="in" class="' + (F === 'in' ? 'on' : '') + '">DRIN ' + inn.length + '</button><button data-f="all" class="' + (F === 'all' ? 'on' : '') + '">ALLE ' + base.length + '</button></div></div>' +
@@ -403,18 +447,16 @@ function vPlan() {
   const fromS = from.toISOString().slice(0, 10);
   let posts = PLAN.filter(p => PF === 'all' || p.kind === PF);
   const dated = posts.filter(p => p.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const old = dated.filter(p => p.date < fromS), cur = dated.filter(p => p.date >= fromS);
+  const isOld = p => p.date < fromS && p.done, old = dated.filter(isOld), cur = dated.filter(p => !isOld(p));   // Offenes bleibt immer sichtbar
   const undated = posts.filter(p => !p.date);
   const monday = s => { const d = new Date(s + 'T12:00:00'); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); };
   const thisMon = monday(t);
   const groups = []; let g = null;
   const nights = NIGHTS.slice();
-  (SHOWOLD ? old.concat(cur) : cur).forEach(p => { const m = monday(p.date); if (!g || g.m !== m) { g = { m, items: [] }; groups.push(g); } g.items.push(p); });
+  (SHOWOLD ? dated : cur).forEach(p => { const m = monday(p.date); if (!g || g.m !== m) { g = { m, items: [] }; groups.push(g); } g.items.push(p); });
   const label = m => { if (m === thisMon) return 'DIESE WOCHE'; const e = new Date(m + 'T12:00:00'); e.setDate(e.getDate() + 6); return dd(m) + '.–' + dd(e.toISOString().slice(0, 10)) + '.'; };
-  const row = (p, i) => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + (p.date ? dd(p.date) : '—') + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div>' + thumbOf(p.id) + '<div style="flex:1"><div class="ttl" style="' + (p.done ? 'color:var(--faint);text-decoration:line-through' : '') + '">' + esc(p.title) + '</div><div class="meta"><span class="pip p-' + esc(p.kind) + '"></span><span style="flex:1">' + (KIND[p.kind] || '') +
-    (p.date === t ? ' · <span class="tag w" style="padding:1px 5px">HEUTE</span>' : '') + (p.repeat ? ' · ↻ ' + esc(p.repeat) : '') + (p.cta ? ' · ' + esc(p.cta) : '') + '</span></div></div><span class="chk' + (p.done ? ' on' : '') + '" data-done="' + esc(p.id) + '" role="checkbox" aria-checked="' + !!p.done + '" aria-label="Erledigt">' + (p.done ? CHECK('#0e0e0e') : '') + '</span></button>';
   const nightCard = n => '<div style="display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;background:radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, ' + esc(n.accent2 || '#1a1a1a') + ' 0%, #060807 100%);border:1px solid color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 45%, transparent)"><div class="date" style="color:' + esc(n.accent || '#d6b46a') + '">' + dd(n.date) + '<br>' + wd(n.date) + '</div><div style="flex:1"><div class="D" style="font-size:20px">' + esc(n.name) + '</div><div class="meta" style="color:#cbb98d">' + esc(n.venue) + '</div></div></div>';
-  let html = '<div class="top"><div class="h1">PLAN</div><button class="btnG gl" data-act="newpost">' + ic('plus', 2.6) + 'POST</button></div>' +
+  let html = head('PLAN', '<button class="pill gl" data-act="newpost">' + ic('plus', 2.8) + 'NEU</button>') +
     '<div class="chips">' + [['all', 'ALLE'], ['todo', 'AUFGABE'], ['event', 'EVENT'], ['brand', 'BRAND'], ['door', 'TÜRCHEN']].map(([k, l]) => '<button class="chip gl' + (PF === k ? ' on' : '') + '" data-pf="' + k + '">' + l + '</button>').join('') + '</div>';
   if (old.length && !SHOWOLD) html += '<button class="btnT" data-act="old">ÄLTERE ZEIGEN (' + old.length + ')</button>';
   let lastEnd = '0000';
@@ -422,13 +464,13 @@ function vPlan() {
     const end = gr.items[gr.items.length - 1].date;
     nights.filter(n => n.date > lastEnd && n.date < gr.m && n.date >= (SHOWOLD ? '0000' : fromS)).forEach(n => { html += nightCard(n); });
     const dn = gr.items.filter(p => p.done).length;
-    html += '<div class="lbl"><span>' + label(gr.m) + '</span><span>' + dn + '/' + gr.items.length + '</span></div><div class="gl panel">' + gr.items.map(row).join('') + '</div>';
+    html += '<div class="lbl"><span>' + label(gr.m) + '</span><span>' + dn + '/' + gr.items.length + '</span></div><div class="gl panel">' + gr.items.map(planRow).join('') + '</div>';
     nights.filter(n => n.date >= gr.m && n.date <= end).forEach(n => { html += nightCard(n); });
     lastEnd = end;
   });
   nights.filter(n => n.date > lastEnd && n.date >= t).forEach(n => { html += nightCard(n); });
-  if (undated.length) html += '<div class="lbl"><span>OHNE DATUM</span><span>' + undated.filter(p => p.done).length + '/' + undated.length + '</span></div><div class="gl panel">' + undated.map(row).join('') + '</div>';
-  if (!posts.length) html += '<div class="gl panel">' + (LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Keine Posts.<br>Mit + POST anlegen.')) + '</div>';
+  if (undated.length) html += '<div class="lbl"><span>OHNE DATUM</span><span>' + undated.filter(p => p.done).length + '/' + undated.length + '</span></div><div class="gl panel">' + undated.map(planRow).join('') + '</div>';
+  if (!posts.length) html += '<div class="gl panel">' + (LOADING ? '<div class="empty">Lädt …</div>' : ebox('cal', 'Keine Einträge.<br>Mit + NEU anlegen.')) + '</div>';
   return html + '<div class="hint">Läuft durchgehend weiter. Alles wird in deiner Tabelle OFFSCRIPT HQ › Plan gespeichert.</div>';
 }
 
@@ -439,24 +481,104 @@ function track(d, list) {
   return { names: list.length, max, hosts, came: hosts, extra, over };
 }
 function vGaeste() {
-  const d = doorView(), people = d.people || [], n = nightNow();
-  const gu = people.filter(p => p.type === 'GUEST');
-  const sel = '<label class="btnG gl" style="position:relative;display:inline-flex;align-items:center;gap:8px"><span class="dot" style="background:var(--a1)"></span>' + esc(n ? n.name : 'NACHT').toUpperCase() + (n ? ' · ' + dd(n.date) + '.' : '') +
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="nightSel" aria-label="Nacht wählen" style="position:absolute;inset:0;opacity:0">' +
+  const d = viewState(), people = d.people || [], n = viewNight(), other = VIEW && VIEW !== NIGHT;
+  let html = head('GÄSTE') + '<label class="nsel gl"><span class="dot" style="background:' + esc(n && n.accent || '#d6b46a') + '"></span><span style="flex:1">' + esc(n ? n.name : 'NACHT').toUpperCase() + (n ? ' · ' + dd(n.date) + '.' : '') + '</span>' +
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="nightSel" aria-label="Nacht wählen">' +
     NIGHTS.map(x => '<option value="' + esc(x.id) + '"' + (n && x.id === n.id ? ' selected' : '') + '>' + esc(x.name) + ' · ' + dd(x.date) + '.</option>').join('') + '</select></label>';
-  let html = '<div class="top"><div class="h1">GÄSTE</div>' + sel + '</div>';
-  if (!DOOR) return html + '<div class="gl panel"><div class="empty">Lädt …</div></div>';
+  if (other ? !VDOOR : !DOOR) return html + '<div class="gl panel"><div class="empty">Lädt …</div></div>';
   if (d.linked === false) return html + '<div class="gl panel"><div class="empty">Für diese Nacht ist noch keine Liste verknüpft.<br>In OFFSCRIPT HQ › Nächte die Tabellen-ID eintragen.</div></div>';
-  html += '<div class="grid2"><div class="gl stat" style="padding:14px"><div class="k">TICKETS</div><div class="v" style="font-size:30px">' + people.filter(p => p.type !== 'GUEST').length + '</div></div>' +
-    '<div class="gl stat" style="padding:14px"><div class="k">GÄSTELISTE</div><div class="v" style="font-size:30px">' + gu.length + '</div></div></div>' +
-    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>EINGELADEN</span><span>GEKOMMEN</span></div>' + [['GÄSTELISTE', gu], ['FRIENDS LIST', people.filter(p => p.type === 'LIST')]].map(([l, list]) => { const t = track(d, list); return '<div class="row"><div style="flex:1"><div class="ttl">' + l + '</div><div class="meta">' + t.names + (t.names === 1 ? ' NAME' : ' NAMEN') + (t.max ? ' + BIS ZU ' + t.max + ' BEGLEITUNG' : '') + '</div></div><div style="text-align:right"><div class="D" style="font-size:22px">' + t.came + (t.extra ? '<span style="color:var(--faint);font-size:15px"> +' + t.extra + '</span>' : '') + '</div><div class="meta" style="justify-content:flex-end">' + (t.came || t.extra ? t.hosts + ' DA' + (t.over ? ' · ' + t.over + ' DRÜBER' : '') : 'NOCH NIEMAND') + '</div></div></div>'; }).join('') + '</div>' +
-    '<button class="gl panel btnT" data-act="newguest" style="color:#fff;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('plus', 2.6) + 'GAST HINZUFÜGEN</button>' +
-    '<div class="hint">Ältere Nächte über den Schalter oben.</div>' +
+  const line = (l, m, v, extra, sub) => '<div class="row" style="border-top:1px solid var(--line)"><div style="flex:1"><div class="ttl">' + l + '</div><div class="meta">' + m + '</div></div><div style="text-align:right"><div class="D" style="font-size:22px">' + v + (extra ? '<span style="color:var(--faint);font-size:15px"> +' + extra + '</span>' : '') + '</div><div class="meta" style="justify-content:flex-end">' + sub + '</div></div></div>';
+  html += '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>ANGEMELDET</span><span>GEKOMMEN</span></div>' +
+    [['TICKETS', 'TICKET', 'VERKAUFT'], ['FRIENDS LIST', 'LIST', ''], ['GÄSTELISTE', 'GUEST', '']].map(([l, k, w]) => { const t = track(d, people.filter(p => p.type === k)); return line(l, t.names + ' ' + (w || (t.names === 1 ? 'NAME' : 'NAMEN')) + (t.max ? ' + BIS ZU ' + t.max + ' BEGLEITUNG' : ''), t.came, t.extra, t.came || t.extra ? t.hosts + ' DA' + (t.over ? ' · ' + t.over + ' DRÜBER' : '') : 'NOCH NIEMAND'); }).join('') +
+    line('ABENDKASSE', 'OHNE ANMELDUNG', (d.walkins || []).length, 0, (d.walkins || []).length ? 'GEBUCHT' : 'NOCH NIEMAND') + '</div>' +
+    '<button class="btnW" data-act="newguest" style="display:flex;align-items:center;justify-content:center;gap:10px">' + ic('plus', 2.6) + 'GAST HINZUFÜGEN</button>' +
     '<div class="gl panel"><div class="lbl" style="padding:14px 16px 8px"><span>UNSCRIPTED</span><span>' + PHOTOS.approved + ' ONLINE</span></div>' +
-    '<button class="btnT" data-act="review" style="color:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px">' + ic('img') + (PHOTOS.pending ? PHOTOS.pending + ' NEUE FOTOS PRÜFEN' : 'KEINE NEUEN FOTOS') + '</button>' +
-    '<a class="btnT" href="../unscripted/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-top:1px solid var(--line)">' + ic('gal') + 'GALERIE ÖFFNEN</a></div>' +
+    '<button class="row" data-act="review" style="border-top:1px solid var(--line)">' + ic('img') + '<div class="ttl" style="flex:1">FOTOS PRÜFEN</div><span class="tag' + (PHOTOS.pending ? ' w' : '') + '">' + (PHOTOS.pending ? PHOTOS.pending + ' NEU' : 'KEINE NEUEN') + '</span></button>' +
+    '<a class="row" href="../unscripted/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' + ic('gal') + '<div class="ttl" style="flex:1">GALERIE ÖFFNEN</div></a></div>' +
     '<button class="btnT" data-act="logout" style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px">' + ic('logout') + 'ABMELDEN</button>';
   return html;
+}
+
+// ---------- Zahlen ----------
+const eur = v => Math.round(v).toLocaleString('de-DE') + ' €';
+async function loadNum() { numAt = Date.now(); try { NUM = await api('getNumbers', NIGHT); store.set('hqNum', NUM); } catch (e) {} }
+function nightSum(n) {   // Zahlen einer Nacht: aktuelle Nacht live, ältere aus der Tabelle „Zahlen“
+  const r = (NUM.nights || []).find(x => x.id === n.id) || {}, live = n.id === NIGHT, d = doorView(), c = Object.values(d.checks || {});
+  const amt = x => x.amount != null ? Number(x.amount) : (x.type === 'FULL' ? Number(d.priceFull) || 0 : x.type === 'LIST' ? (Number(d.priceList) || 0) * (1 + (Number(x.plus) || 0)) : 0);
+  const sold = live ? (NUM.sales || []).filter(x => !x.g) : [], online = sold.reduce((a, x) => a + x.e, 0), door = live ? c.reduce((a, x) => a + amt(x), 0) : 0;
+  const inside = live ? c.reduce((a, x) => a + 1 + (Number(x.plus) || 0), 0) : 0;
+  const paidDoor = c.filter(x => x.type === 'FULL' || x.type === 'LIST').reduce((a, x) => a + 1 + (Number(x.plus) || 0), 0);
+  const pick = (m, l) => m != null ? m : live ? l : null;
+  return { id: n.id, cost: r.cost == null ? null : r.cost, income: pick(r.income, online + door), paying: pick(r.paying, sold.length + paidDoor), guests: pick(r.guests, inside), online, door, sold, inside };
+}
+function beBar(z) {
+  const has = z.cost > 0, left = has ? z.cost - z.income : 0;
+  return '<div class="bar"><i style="width:' + (has ? Math.max(0, Math.min(100, z.income / z.cost * 100)) : 0) + '%"></i></div><div class="bel"><span>' + (!has ? 'KOSTEN EINTRAGEN' : left > 0 ? eur(z.income) + ' VON ' + eur(z.cost) + ' BIS BREAK-EVEN' : eur(-left) + ' GEWINN') + '</span><span style="color:var(--sub)">ZAHLEN ›</span></div>';
+}
+const hbar = (l, v, max, txt) => '<div class="hb"><div><span class="ttl">' + esc(l) + '</span><span class="nr">' + txt + '</span></div><div class="bar"><i style="width:' + (max ? Math.min(100, v / max * 100) : 0) + '%"></i></div></div>';
+function columns(key, title, data, xl, unit) {   // Säulen; Antippen zeigt den Wert oben rechts
+  const max = Math.max(1, ...data.map(x => x.v)); let i = BAR[key]; if (i == null || !data[i]) i = data.reduce((b, x, k) => x.v && x.v >= data[b].v ? k : b, data.length - 1);
+  return '<div class="gl panel"><div class="lbl" style="padding:14px 16px 12px"><span>' + title + '</span><span style="color:#fff;letter-spacing:.06em">' + data[i].l + ' · ' + data[i].v + ' ' + (data[i].v === 1 ? unit[0] : unit[1]) + '</span></div><div class="cols">' +
+    data.map((x, k) => '<button data-bar="' + key + ':' + k + '" class="' + (k === i ? 'on' : '') + '" aria-label="' + x.l + ': ' + x.v + '"><i style="height:' + (x.v ? Math.max(4, x.v / max * 100) + '%' : '2px') + '"></i></button>').join('') + '</div><div class="colx">' + xl.map(x => '<span>' + x + '</span>').join('') + '</div></div>';
+}
+function vZahlen() {
+  const n = doorNight(), back = '<button class="pill gl" data-act="heute" aria-label="Zurück" style="padding:0 12px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>';
+  const top = '<div class="top"><div style="display:flex;align-items:center;gap:12px">' + back + '<div class="h1">ZAHLEN</div></div><div class="tr">' + syncPill() + '</div></div>';
+  if (!n || !NUM) return top + '<div class="gl panel"><div class="empty">Noch keine Zahlen.</div></div>';
+  if (!ZT) ZT = n.date === nightDay() && Object.keys(doorView().checks).length ? 'live' : 'verkauf';
+  const tabs = '<div class="seg">' + [['verkauf', 'VERKAUF'], ['live', 'LIVE'], ['vergleich', 'VERGLEICH']].map(([k, l]) => '<button data-zt="' + k + '" class="' + (ZT === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  return top + tabs + (ZT === 'verkauf' ? zVerkauf(n) : ZT === 'live' ? zLive(n) : zVergleich());
+}
+function zVerkauf(n) {
+  const z = nightSum(n), has = z.cost > 0, left = has ? z.cost - z.income : 0, pf = Number((DOOR || {}).priceFull) || 0;
+  const cls = NUM.classes || [], paid = cls.filter(c => c.price > 0), free = cls.filter(c => !(c.price > 0));
+  const days = []; for (let i = 13; i >= 0; i--) { const d = plusDays(-i); days.push({ l: i ? wd(d) + ' ' + dd(d) + '.' : 'HEUTE', v: z.sold.filter(x => x.d === d).length }); }
+  const AFF = { instagram: 'INSTAGRAM', whatsapp: 'WHATSAPP', website: 'WEBSITE', ig_ad: 'ANZEIGE' }, src = { INSTAGRAM: 0, WHATSAPP: 0, WEBSITE: 0, ANZEIGE: 0, 'EVENTBRITE & ANDERE': 0 };
+  z.sold.forEach(x => { src[AFF[x.a] || 'EVENTBRITE & ANDERE']++; });
+  const week = z.sold.filter(x => x.d > plusDays(-7)).length, lists = (doorView().people || []).filter(p => p.type !== 'TICKET').length;
+  return '<div class="gl card"><div class="lbl" style="padding:0"><span>EINNAHMEN BISHER</span><button class="tag" data-act="costs" data-n="' + esc(n.id) + '">' + (has ? 'KOSTEN ' + eur(z.cost) : 'KOSTEN EINTRAGEN') + '</button></div><div class="big">' + eur(z.income) + '</div><div class="bar"><i style="width:' + (has ? Math.max(0, Math.min(100, z.income / z.cost * 100)) : 0) + '%"></i></div>' +
+    '<div class="bel" style="letter-spacing:.02em"><span>' + (!has ? '' : left > 0 ? 'NOCH ' + eur(left) + ' BIS BREAK-EVEN' : eur(-left) + ' ÜBER BREAK-EVEN') + '</span>' + (left > 0 && pf ? '<span style="color:var(--sub)">= ' + Math.ceil(left / pf) + ' × ABENDKASSE</span>' : '') + '</div></div>' +
+    '<div class="grid3">' + statT('VERKAUFT', 'ticket', z.sold.length, 'Tickets') + statT('7 TAGE', 'cal', '+' + week, 'Tickets') + statT('LISTEN', 'users', lists, 'Namen') + '</div>' +
+    (paid.length ? '<div class="gl panel"><div class="lbl" style="padding:14px 16px 10px"><span>TICKETS PRO STUFE</span></div>' + paid.map(c => hbar(c.name, c.sold, c.total, c.sold + '<span> / ' + c.total + ' · ' + eur(c.price) + '</span>')).join('') + '</div>' : '') +
+    columns('tag', 'PRO TAG', days, [days[0].l, days[7].l, 'HEUTE'], ['TICKET', 'TICKETS']) +
+    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 10px"><span>WOHER SIE KOMMEN</span></div>' + Object.keys(src).map(k => hbar(k, src[k], z.sold.length, src[k])).join('') + '</div>' +
+    (free.length ? '<div class="gl panel"><div class="lbl" style="padding:14px 16px 10px"><span>GRATIS-PLÄTZE</span></div>' + free.map(c => hbar(c.name, c.sold, c.total, c.sold + '<span> / ' + c.total + '</span>')).join('') + '</div>' : '');
+}
+function zLive(n) {
+  const z = nightSum(n), d = doorView(), p = d.people || [], c = Object.values(d.checks);
+  const tk = p.filter(x => x.type === 'TICKET'), li = p.filter(x => x.type !== 'TICKET'), isIn = x => d.checks[x.id];
+  const min = t => { const [h, m] = String(t).split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + (m || 0); };
+  const times = c.filter(x => /^\d{1,2}:\d{2}$/.test(x.time)).map(x => ({ t: Math.floor(min(x.time) / 30), n: 1 + (Number(x.plus) || 0) }));
+  const from = Math.min(44, ...times.map(x => x.t)), to = Math.max(55, ...times.map(x => x.t)), slots = [], hm = k => String(Math.floor(k / 2) % 24).padStart(2, '0') + ':' + (k % 2 ? '30' : '00');
+  for (let k = from; k <= to; k++) slots.push({ l: hm(k), v: times.filter(x => x.t === k).reduce((a, x) => a + x.n, 0) });
+  return '<div class="gl card"><div class="grid2"><div><div class="k">DRIN</div><div class="big" style="margin-bottom:0">' + z.inside + '</div></div><div><div class="k">AN DER TÜR</div><div class="big" style="margin-bottom:0">' + eur(z.door) + '</div></div></div></div>' +
+    '<div class="grid3">' + statT('TICKETS', 'ticket', tk.filter(isIn).length + '<span>/' + tk.length + '</span>', 'sind da') + statT('LISTEN', 'users', li.filter(isIn).length + '<span>/' + li.length + '</span>', 'sind da') + statT('KASSE', 'door', d.walkins.length, 'spontan') + '</div>' +
+    columns('einlass', 'EINLASS PRO 30 MIN', slots, [slots[0].l, slots[Math.floor(slots.length / 2)].l, slots[slots.length - 1].l], ['PERSON', 'PERSONEN']) +
+    (c.length ? '' : '<div class="hint">Füllt sich am ' + dd(n.date) + '. ab dem ersten Einlass.</div>');
+}
+function zVergleich() {
+  const ns = NIGHTS.filter(n => n.date <= doorNight().date).slice(-3), zs = ns.map(nightSum), v = (x, f) => x == null ? '–' : f ? f(x) : x;
+  const tr = (l, f, cl) => '<tr' + (cl ? ' class="' + cl + '"' : '') + '><th scope="row">' + l + '</th>' + zs.map(z => '<td>' + f(z) + '</td>').join('') + '</tr>';
+  const ch = (NUM.channels || []).slice().sort((a, b) => a.date.localeCompare(b.date)), a = ch[ch.length - 1], b = ch[ch.length - 2];
+  const goal = (l, k, g) => { const x = a ? a[k] : 0, df = a && b ? x - b[k] : 0; return hbar(l, x, g, x.toLocaleString('de-DE') + '<span> / ' + g.toLocaleString('de-DE') + (df ? ' · ' + (df > 0 ? '+' : '') + df : '') + '</span>'); };
+  return '<div class="gl panel"><table class="cmp"><tr><th></th>' + ns.map(n => '<th scope="col"><button data-act="costs" data-n="' + esc(n.id) + '">' + esc(n.name) + '<span>' + dd(n.date) + '.</span></button></th>').join('') + '</tr>' +
+    tr('ZAHLENDE', z => v(z.paying)) + tr('GÄSTE', z => v(z.guests)) + tr('EINNAHMEN', z => v(z.income, eur)) + tr('KOSTEN', z => v(z.cost, eur)) + tr('GEWINN', z => z.income == null || z.cost == null ? '–' : '<span' + (z.income < z.cost ? ' class="od"' : '') + '>' + eur(z.income - z.cost) + '</span>', 'sum') + '</table></div><div class="hint">Nacht antippen, um Zahlen zu ändern.</div>' +
+    '<div class="gl panel"><div class="lbl" style="padding:14px 16px 10px"><span>FOLLOWER</span><span>' + (a ? 'STAND ' + dd(a.date) + '.' : '') + '</span></div>' + goal('INSTAGRAM', 'ig', 1000) + goal('TIKTOK', 'tt', 1000) + '<div class="hb"><div style="margin:0"><span class="ttl">WHATSAPP</span><span class="nr">' + (a ? a.wa : 0) + '<span> MITGLIEDER' + (a && b && a.wa !== b.wa ? ' · ' + (a.wa > b.wa ? '+' : '') + (a.wa - b.wa) : '') + '</span></span></div></div></div>' +
+    '<button class="btnC" data-act="chan">NEUE ZAHLEN EINTRAGEN</button>';
+}
+const numField = (id, l, v, ph) => '<div class="field"><label class="k" for="' + id + '">' + l + '</label><input id="' + id + '" type="number" inputmode="decimal" min="0" value="' + (v == null ? '' : v) + '" placeholder="' + (ph || '') + '"></div>';
+function costSheet(id) {
+  const n = NIGHTS.find(x => x.id === id), r = (NUM.nights || []).find(x => x.id === id) || {}; if (!n) return; haptic(); SEL = { id };
+  openSheet('<div class="D" style="font-size:30px">' + esc(n.name) + '</div>' + (id === NIGHT ? '<div class="hint" style="padding:0">Leere Felder rechnet die App selbst.</div>' : '') + '<div class="grid2">' + numField('nCost', 'KOSTEN €', r.cost) + numField('nInc', 'EINNAHMEN €', r.income, id === NIGHT ? 'automatisch' : '') + numField('nPay', 'ZAHLENDE', r.paying, id === NIGHT ? 'automatisch' : '') + numField('nGue', 'GÄSTE', r.guests, id === NIGHT ? 'automatisch' : '') + '</div><button class="btnW" data-act="savecosts">SPEICHERN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
+}
+function chanSheet() {
+  const a = (NUM.channels || []).slice().sort((x, y) => x.date.localeCompare(y.date)).pop() || {}; haptic();
+  openSheet('<div class="D" style="font-size:30px">FOLLOWER HEUTE</div><div class="grid3">' + numField('cIg', 'INSTAGRAM', a.ig) + numField('cTt', 'TIKTOK', a.tt) + numField('cWa', 'WHATSAPP', a.wa) + '</div><button class="btnW" data-act="savechan">SPEICHERN</button><button class="btnT" data-act="close">ABBRECHEN</button>');
+}
+async function saveNum(fn, ...a) {
+  closeSheet();
+  try { await api(fn, ...a); haptic('success'); toast('GESPEICHERT'); } catch (e) { haptic('error'); return toast('NICHT GESPEICHERT', false); }
+  await loadNum(); render();
 }
 
 // ---------- Sheets ----------
@@ -468,7 +590,8 @@ let SEL = null;
 function guestSheet(id) {
   const d = doorView(), p = (d.people || []).find(x => x.id === id); if (!p) return;
   const chk = d.checks[id]; haptic();
-  const top = '<div><div class="D" style="font-size:40px">' + esc(p.name) + '</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="tag" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff">' + (p.type === 'LIST' ? 'FRIENDS LIST' : p.type === 'TICKET' ? 'TICKET' : 'GÄSTELISTE') + '</span>' + (p.sub ? '<span class="tag">' + esc(p.sub).toUpperCase() + '</span>' : '') + (p.note ? '<span class="tag">' + esc(p.note) + '</span>' : '') + '</div></div>';
+  const top = '<div><div class="D" style="font-size:40px">' + esc(p.name) + '</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="tag" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff">' + (p.type === 'LIST' ? 'FRIENDS LIST' : p.type === 'TICKET' ? 'TICKET' : 'GÄSTELISTE') + '</span>' + (p.sub && norm(p.sub) !== 'friends list' ? '<span class="tag">' + esc(p.sub).toUpperCase() + '</span>' : '') + (p.note && norm(p.note) !== norm(p.sub) ? '<span class="tag">' + esc(p.note) + '</span>' : '') + '</div></div>';
+  if (chk && chk.scan) return openSheet(top + '<div class="box"><div class="k">DRIN</div><div class="D" style="font-size:28px;margin-top:4px">PER QR GESCANNT' + (chk.time ? ' · ' + esc(chk.time) : '') + '</div></div><button class="btnT" data-act="close">SCHLIESSEN</button>');
   if (chk) {
     const late = lateOf(d, id), tot = 1 + (Number(chk.plus) || 0) + late.length;
     openSheet(top + '<div class="grid2"><div class="box"><div class="k">DRIN SEIT</div><div class="D" style="font-size:28px;margin-top:4px">' + esc(chk.time) + '</div></div><div class="box"><div class="k">PERSONEN</div><div class="D" style="font-size:28px;margin-top:4px">' + tot + (p.plus ? '<span style="font-size:16px;color:var(--faint)"> / ' + (1 + Number(p.plus)) + '</span>' : '') + '</div></div></div>' +
@@ -500,7 +623,7 @@ const inLabel = () => SEL.plus === null ? 'ANZAHL WÄHLEN' : SEL.plus > SEL.max 
 // ---------- Dateien an den Karten ----------
 // hq-m4q8/f/ liegt öffentlich, deshalb verschlüsselt (AES-GCM: 12 Byte IV + Inhalt). Der Schlüssel kommt als Plan-Eintrag „_dateien“ (nur mit Admin-PIN).
 let FILES = store.get('hqFiles', {}), FKEY = null, filesAt = 0; const READY = {};
-const thumbOf = id => { const a = FILES[id], x = a && a.f.find(y => y.x); return x ? '<img class="th" alt="" src="' + x.x + '">' : ''; };
+const thumbOf = p => { const a = FILES[p.id], x = a && a.f.find(y => y.x); return x ? '<img class="th" alt="" src="' + x.x + '">' : '<span class="th ph">' + ic(KI[p.kind] || 'img') + '</span>'; };
 function setPlan(list) {
   const k = list.find(p => p.id === '_dateien');
   if (k && k.detail && k.detail !== store.get('hqFKey', '')) { store.set('hqFKey', k.detail); FKEY = null; filesAt = 0; }
@@ -537,14 +660,14 @@ async function fetchFiles(id, onP) {   // lädt und entschlüsselt alle Dateien 
   return (READY[id] = out);
 }
 function fileSheet(p) {
-  const a = FILES[p.id]; haptic(); SEL = { kind: p.kind, id: p.id, done: p.done };
+  const a = FILES[p.id] || { f: [], t: [] }; haptic(); SEL = { kind: p.kind, id: p.id, done: p.done };
   const imgs = a.f.filter(x => x.x);
-  openSheet('<div><div class="D" style="font-size:28px">' + esc(p.title) + '</div><div class="meta" style="font-size:10px;margin-top:6px"><span class="pip p-' + esc(p.kind) + '"></span>' + (p.date ? wd(p.date) + ' ' + dd(p.date) + '.' : '') + (p.time ? ' · ' + esc(p.time) : '') + '</div></div>' +
+  openSheet('<div><div class="D" style="font-size:28px">' + esc(p.title) + '</div><div class="meta" style="font-size:10px;margin-top:6px"><span class="pip p-' + esc(p.kind) + '"></span>' + [isLate(p) ? '<span class="od">ÜBERFÄLLIG</span>' : '', KIND[p.kind] || 'POST', p.date ? wd(p.date) + ' ' + dd(p.date) + '.' : 'OHNE DATUM', esc(p.time), esc(p.repeat), esc(p.cta)].filter(Boolean).join(' · ') + '</div></div>' +
     (imgs.length ? '<button class="fprev" data-act="savefile" aria-label="In Fotos sichern">' + imgs.slice(0, 2).map(x => '<img alt="" src="' + x.x + '">').join('') + '</button>' : '') +
     (a.f.length ? '<button class="btnW load" id="saveBtn" data-act="savefile"><span>LÄDT</span></button>' : '') +
     a.t.map((x, i) => '<div class="box"><div class="k">' + esc(x.l) + '</div><div class="ctext">' + esc(x.t) + '</div><button class="btnC" data-act="copytext" data-i="' + i + '">' + esc(x.l) + ' KOPIEREN</button></div>').join('') +
-    (p.detail ? '<div class="box"><div class="k">DETAILS</div><div class="ctext" style="margin-bottom:0;color:var(--sub)">' + esc(p.detail) + '</div></div>' : '') +
-    '<button class="btnC" data-act="togglepost">' + (p.done ? 'WIEDER OFFEN' : 'ALS ERLEDIGT MARKIEREN') + '</button><button class="btnT" data-act="editpost">BEARBEITEN</button><button class="btnT" data-act="close">SCHLIESSEN</button>');
+    (p.detail ? '<div class="box"><div class="k">DETAILS</div><div class="ctext" style="margin-bottom:0;color:' + (a.f.length || a.t.length ? 'var(--sub)' : '#e5e5ea') + '">' + esc(p.detail) + '</div></div>' : '') +
+    '<button class="' + (a.f.length || p.done ? 'btnC' : 'btnW') + '" data-act="togglepost">' + (p.done ? 'WIEDER OFFEN' : a.f.length ? 'ALS ERLEDIGT MARKIEREN' : 'ERLEDIGT') + '</button><div class="two"><button class="btnT" data-act="editpost">BEARBEITEN</button><button class="btnT" data-act="close">SCHLIESSEN</button></div>');
   $('sheet').scrollTop = 0;
   if (a.f.length) prepFiles(p.id);
 }
@@ -568,17 +691,17 @@ function copyText(i) {
 }
 
 function postSheet(id, edit) {
-  if (id && !edit && FILES[id]) { const q = PLAN.find(x => x.id === id); if (q) return fileSheet(q); }
+  if (id && !edit) { const q = PLAN.find(x => x.id === id); if (q) return fileSheet(q); }   // immer erst die Ansicht, dann Bearbeiten
   const p = id ? PLAN.find(x => x.id === id) : { id: '', date: today(), time: '', kind: 'brand', title: '', detail: '', cta: '', repeat: '', done: false };
   if (!p) return; haptic(); SEL = { kind: p.kind, id: p.id, done: p.done };
   const kinds = [['todo', 'AUFGABE'], ['event', 'EVENT'], ['brand', 'BRAND'], ['door', 'TÜRCHEN']];
-  openSheet('<div class="D" style="font-size:30px">' + (id ? 'POST' : 'NEUER POST') + '</div>' +
-    '<div class="seg" id="kindSeg">' + kinds.map(([k, l]) => '<button data-kind="' + k + '" class="' + (p.kind === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+  openSheet('<div class="D" style="font-size:30px">' + (id ? 'BEARBEITEN' : 'NEUER EINTRAG') + '</div>' +
+    '<div class="seg" id="kindSeg" style="grid-template-columns:1fr 1fr">' + kinds.map(([k, l]) => '<button data-kind="' + k + '" class="' + (p.kind === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
     '<div class="field"><label class="k" for="fTitle">TITEL</label><input id="fTitle" value="' + esc(p.title) + '" placeholder="z. B. Meme"></div>' +
     '<div class="grid2"><div class="field"><label class="k" for="fDate">DATUM</label><input id="fDate" type="date" value="' + esc(p.date) + '"></div><div class="field"><label class="k" for="fTime">ZEIT</label><input id="fTime" type="time" value="' + esc(p.time) + '"></div></div>' +
     '<div class="field"><label class="k" for="fDetail">DETAILS</label><textarea id="fDetail">' + esc(p.detail) + '</textarea></div>' +
     '<div class="grid2"><div class="field"><label class="k" for="fCta">HANDLUNG</label><input id="fCta" value="' + esc(p.cta) + '" placeholder="Ticket"></div><div class="field"><label class="k" for="fRep">WIEDERHOLUNG</label><input id="fRep" value="' + esc(p.repeat) + '" placeholder="jeden Do"></div></div>' +
-    '<button class="btnW" data-act="savepost">SPEICHERN</button>' + (id ? '<button class="btnT" data-act="togglepost" style="color:#fff">' + (p.done ? 'WIEDER OFFEN' : 'ALS ERLEDIGT MARKIEREN') + '</button><button class="btnR" data-act="delpost">LÖSCHEN</button>' : '') + '<button class="btnT" data-act="close">ABBRECHEN</button>');
+    '<button class="btnW" data-act="savepost">SPEICHERN</button>' + (id ? '<button class="btnR" data-act="delpost">LÖSCHEN</button>' : '') + '<button class="btnT" data-act="close">ABBRECHEN</button>');
 }
 function guestForm() {
   haptic(); SEL = { typ: 'Gast' };
@@ -643,10 +766,13 @@ function savePost() {
 function toggleDone(id) {
   const p = PLAN.find(x => x.id === id); if (!p) return;
   p.done = !p.done; haptic(p.done ? 'success' : undefined); render(); planCall('setDone', id, p.done);
+  if (p.done) toast('ERLEDIGT', true, () => toggleDone(id));
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-pl],[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st],[data-rv]'); if (!el) return;
+  const el = e.target.closest('[data-pl],[data-act],[data-g],[data-post],[data-done],[data-f],[data-pf],[data-kind],[data-typ],[data-st],[data-rv],[data-zt],[data-bar]'); if (!el) return;
+  if (el.dataset.zt) { haptic(); ZT = el.dataset.zt; $('scroller').scrollTop = 0; return render(); }
+  if (el.dataset.bar) { const [k, i] = el.dataset.bar.split(':'); BAR[k] = Number(i); haptic(); return render(); }
   if (el.dataset.pl) {
     if (el.dataset.pl === 'more') { SEL.shown += 4; } else { SEL.plus = Number(el.dataset.pl); SEL.sure = false; }
     $('plBox').innerHTML = plButtons(); $('priceV').innerHTML = priceText(doorView(), SEL.type, SEL.plus || 0);
@@ -668,6 +794,11 @@ document.addEventListener('click', e => {
     return;
   }
   const a = el.dataset.act;
+  if (a === 'zahlen' || a === 'heute') { haptic(); TAB = a; ZT = ''; BAR = {}; $('scroller').scrollTop = 0; return render(); }
+  if (a === 'costs') return costSheet(el.dataset.n);
+  if (a === 'chan') return chanSheet();
+  if (a === 'savecosts') return saveNum('saveNight', SEL.id, { cost: $('nCost').value, income: $('nInc').value, paying: $('nPay').value, guests: $('nGue').value });
+  if (a === 'savechan') return saveNum('saveChannels', { ig: $('cIg').value, tt: $('cTt').value, wa: $('cWa').value });
   if (a === 'close') return closeSheet();
   if (a === 'review') return reviewSheet();
   if (a === 'allok') { if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.lastChild.textContent = 'WIRKLICH ALLE FREIGEBEN?'; return haptic(); } document.querySelectorAll('.rv figure').forEach(f => reviewOne(f.dataset.fig, true)); return toast('ALLE FREIGEGEBEN'); }
@@ -690,11 +821,11 @@ document.addEventListener('click', e => {
     const name = $('gName').value.trim(); if (!name) { $('gName').focus(); return toast('NAME FEHLT', false); }
     const plus = Number($('gPlus').value) || 0, note = $('gNote').value.trim(), typ = SEL.typ === 'Gast' ? '' : SEL.typ;
     closeSheet(); haptic('success'); toast(SEL.typ === 'Gast' ? 'AUF DER GÄSTELISTE' : 'AUF DER FRIENDS LIST');
-    api('addGuest', NIGHT, name, typ, plus, typ === 'Creator' ? 'Offen' : '', note).then(() => refresh(false)).catch(e => toast(e.server ? e.message : 'NICHT GESPEICHERT', false));
+    api('addGuest', VIEW || NIGHT, name, typ, plus, typ === 'Creator' ? 'Offen' : '', note).then(() => refresh(false)).catch(e => toast(e.server ? e.message : 'NICHT GESPEICHERT', false));
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { Q = e.target.value; render(); } });
-document.addEventListener('change', e => { if (e.target.id === 'nightSel') { NIGHT = e.target.value; DOOR = null; store.set('hqNight', NIGHT); haptic(); render(); refresh(false); } });
+document.addEventListener('change', e => { if (e.target.id === 'nightSel') { VIEW = e.target.value === NIGHT ? '' : e.target.value; VDOOR = null; haptic(); render(); if (VIEW) { const v = VIEW; api('getState', v).then(r => { if (v === VIEW) { VDOOR = r; render(); } }).catch(() => toast('KEINE VERBINDUNG', false)); } } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN && ROLE) refresh(false); });
 window.addEventListener('online', () => refresh(false));
 
