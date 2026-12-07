@@ -167,6 +167,16 @@
   .btnW:disabled { opacity:.35; }
   .late { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .btnAll { width:100%; min-height:48px; border:0; border-radius:14px; background:#fff; color:#0e0e0e; font-size:12px; font-weight:700; letter-spacing:.12em; display:flex; align-items:center; justify-content:center; gap:8px; }
+  /* Dateien an den Karten */
+  .th { width:34px; height:46px; object-fit:cover; border-radius:8px; flex:none; background:#141416; border:1px solid rgba(255,255,255,.14); }
+  .fprev { position:relative; display:flex; justify-content:center; gap:10px; width:100%; padding:14px; border:0; border-radius:20px; background:rgba(0,0,0,.35); }
+  .fprev img { max-height:38vh; max-width:calc(50% - 5px); border-radius:14px; display:block; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  .fprev img:only-of-type { max-width:100%; }
+  .btnW.load { position:relative; overflow:hidden; opacity:1 !important; background:rgba(255,255,255,.1); color:#fff; box-shadow:none; }
+  .btnW.load::before { content:""; position:absolute; inset:0; width:var(--p,0%); background:rgba(255,255,255,.2); transition:width .2s linear; }
+  .btnW.load span { position:relative; }
+  .ctext { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.5; margin:8px 0 12px; color:#e5e5ea; -webkit-user-select:text; user-select:text; }
+  .btnC { width:100%; min-height:48px; border:1px solid rgba(255,255,255,.22); border-radius:14px; background:none; color:#fff; font-size:12px; font-weight:700; letter-spacing:.12em; }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -254,7 +264,7 @@ async function login() {
 $('pinGo').onclick = login;
 $('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('pinIn').addEventListener('input', e => { $('pinErr').className = 'err'; $('pinErr').textContent = ''; if (e.target.value.trim().length === 6) login(); });
-function logout() { ['hqPin', 'hqRole', 'hqDoor', 'hqPlan'].forEach(store.del); location.reload(); }
+function logout() { ['hqPin', 'hqRole', 'hqDoor', 'hqPlan', 'hqFKey', 'hqFiles'].forEach(store.del); location.reload(); }
 
 function start() {
   $('loginV').style.display = 'none'; $('shell').style.display = 'flex';
@@ -268,7 +278,7 @@ async function refresh(full) {
   try {
     if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
     if (!NIGHT || !NIGHTS.find(n => n.id === NIGHT)) { const n = nightNow(); NIGHT = n ? n.id : ''; }
-    if (ROLE === 'admin' && (full || TAB !== 'tuer')) { PLAN = await api('getPlan'); render(); }
+    if (ROLE === 'admin' && (full || TAB !== 'tuer')) { setPlan(await api('getPlan')); render(); }
     if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); if (PHOTOS.pending && PHOTOS.pending !== PEEK.n) { const l = await api('listPhotos'); PEEK = { n: PHOTOS.pending, src: l.slice(0, 3).map(x => x.src) }; } } catch (e) {} }
     await flush();
     DOOR = await api('getState', NIGHT);
@@ -329,7 +339,7 @@ document.querySelector('nav').addEventListener('click', e => { const b = e.targe
 function upcoming(n) { const t = today(); return PLAN.filter(p => !p.done && p.date && (p.date >= t || p.kind === 'todo')).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, n); }
 function boardRows(list) {
   const t = today();
-  return list.map(p => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + dd(p.date) + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div><div style="flex:1"><div class="ttl">' + esc(p.title) + '</div></div>' +
+  return list.map(p => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + dd(p.date) + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div>' + thumbOf(p.id) + '<div style="flex:1"><div class="ttl">' + esc(p.title) + '</div></div>' +
     (p.date === t ? '<span class="tag w">HEUTE</span>' : '<span class="tag">' + (KIND[p.kind] || 'POST') + '</span>') + '</button>').join('');
 }
 
@@ -401,7 +411,7 @@ function vPlan() {
   const nights = NIGHTS.slice();
   (SHOWOLD ? old.concat(cur) : cur).forEach(p => { const m = monday(p.date); if (!g || g.m !== m) { g = { m, items: [] }; groups.push(g); } g.items.push(p); });
   const label = m => { if (m === thisMon) return 'DIESE WOCHE'; const e = new Date(m + 'T12:00:00'); e.setDate(e.getDate() + 6); return dd(m) + '.–' + dd(e.toISOString().slice(0, 10)) + '.'; };
-  const row = (p, i) => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + (p.date ? dd(p.date) : '—') + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div><div style="flex:1"><div class="ttl" style="' + (p.done ? 'color:var(--faint);text-decoration:line-through' : '') + '">' + esc(p.title) + '</div><div class="meta"><span class="pip p-' + esc(p.kind) + '"></span><span style="flex:1">' + (KIND[p.kind] || '') +
+  const row = (p, i) => '<button class="row" data-post="' + esc(p.id) + '"><div class="date">' + (p.date ? dd(p.date) : '—') + '<br><span>' + (p.time ? esc(p.time) : wd(p.date)) + '</span></div>' + thumbOf(p.id) + '<div style="flex:1"><div class="ttl" style="' + (p.done ? 'color:var(--faint);text-decoration:line-through' : '') + '">' + esc(p.title) + '</div><div class="meta"><span class="pip p-' + esc(p.kind) + '"></span><span style="flex:1">' + (KIND[p.kind] || '') +
     (p.date === t ? ' · <span class="tag w" style="padding:1px 5px">HEUTE</span>' : '') + (p.repeat ? ' · ↻ ' + esc(p.repeat) : '') + (p.cta ? ' · ' + esc(p.cta) : '') + '</span></div></div><span class="chk' + (p.done ? ' on' : '') + '" data-done="' + esc(p.id) + '" role="checkbox" aria-checked="' + !!p.done + '" aria-label="Erledigt">' + (p.done ? CHECK('#0e0e0e') : '') + '</span></button>';
   const nightCard = n => '<div style="display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;background:radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 24%, transparent) 0%, transparent 55%), linear-gradient(160deg, ' + esc(n.accent2 || '#1a1a1a') + ' 0%, #060807 100%);border:1px solid color-mix(in srgb, ' + esc(n.accent || '#d6b46a') + ' 45%, transparent)"><div class="date" style="color:' + esc(n.accent || '#d6b46a') + '">' + dd(n.date) + '<br>' + wd(n.date) + '</div><div style="flex:1"><div class="D" style="font-size:20px">' + esc(n.name) + '</div><div class="meta" style="color:#cbb98d">' + esc(n.venue) + '</div></div></div>';
   let html = '<div class="top"><div class="h1">PLAN</div><button class="btnG gl" data-act="newpost">' + ic('plus', 2.6) + 'POST</button></div>' +
@@ -487,7 +497,78 @@ function plButtons() {
 }
 const inLabel = () => SEL.plus === null ? 'ANZAHL WÄHLEN' : SEL.plus > SEL.max && SEL.sure ? 'WIRKLICH ' + (SEL.plus + 1) + '? ÜBER KONTINGENT' : SEL.plus ? 'EINLASS FÜR ' + (SEL.plus + 1) : 'EINLASS';
 
-function postSheet(id) {
+// ---------- Dateien an den Karten ----------
+// hq-m4q8/f/ liegt öffentlich, deshalb verschlüsselt (AES-GCM: 12 Byte IV + Inhalt). Der Schlüssel kommt als Plan-Eintrag „_dateien“ (nur mit Admin-PIN).
+let FILES = store.get('hqFiles', {}), FKEY = null, filesAt = 0; const READY = {};
+const thumbOf = id => { const a = FILES[id], x = a && a.f.find(y => y.x); return x ? '<img class="th" alt="" src="' + x.x + '">' : ''; };
+function setPlan(list) {
+  const k = list.find(p => p.id === '_dateien');
+  if (k && k.detail && k.detail !== store.get('hqFKey', '')) { store.set('hqFKey', k.detail); FKEY = null; filesAt = 0; }
+  PLAN = list.filter(p => p.id !== '_dateien');
+  loadFiles();
+}
+async function decrypt(buf) {
+  if (!FKEY) { const raw = store.get('hqFKey', ''); if (!raw) throw new Error('key'); FKEY = await crypto.subtle.importKey('raw', Uint8Array.from(atob(raw.trim()), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); }
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, FKEY, buf.slice(12));
+}
+async function loadFiles() {
+  if (!store.get('hqFKey', '') || Date.now() - filesAt < 120000) return;
+  filesAt = Date.now();
+  try {
+    const r = await fetch('f/index.bin', { cache: 'no-cache' }); if (!r.ok) return;
+    const txt = new TextDecoder().decode(await decrypt(await r.arrayBuffer()));
+    if (txt !== JSON.stringify(FILES)) { FILES = JSON.parse(txt); store.set('hqFiles', FILES); render(); }
+  } catch (e) { filesAt = Date.now() - 90000; }
+}
+async function fetchFiles(id, onP) {   // lädt und entschlüsselt alle Dateien einer Karte
+  if (READY[id]) return READY[id];
+  const a = FILES[id], total = a.f.reduce((n, x) => n + x.s, 0), out = []; let got = 0;
+  for (const x of a.f) {
+    const r = await fetch('f/' + x.f); if (!r.ok) throw new Error('net');
+    let buf;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader(), parts = []; let len = 0;
+      for (;;) { const c = await rd.read(); if (c.done) break; parts.push(c.value); len += c.value.length; got += c.value.length; onP(Math.min(99, Math.round(got / total * 100))); }
+      buf = new Uint8Array(len); let o = 0; parts.forEach(q => { buf.set(q, o); o += q.length; }); buf = buf.buffer;
+    } else { buf = await r.arrayBuffer(); got += x.s; onP(Math.min(99, Math.round(got / total * 100))); }
+    out.push(new File([await decrypt(buf)], x.n, { type: x.t }));
+  }
+  const ks = Object.keys(READY); if (ks.length > 1) delete READY[ks[0]];   // Speicher schonen
+  return (READY[id] = out);
+}
+function fileSheet(p) {
+  const a = FILES[p.id]; haptic(); SEL = { kind: p.kind, id: p.id, done: p.done };
+  const imgs = a.f.filter(x => x.x);
+  openSheet('<div><div class="D" style="font-size:28px">' + esc(p.title) + '</div><div class="meta" style="font-size:10px;margin-top:6px"><span class="pip p-' + esc(p.kind) + '"></span>' + (p.date ? wd(p.date) + ' ' + dd(p.date) + '.' : '') + (p.time ? ' · ' + esc(p.time) : '') + '</div></div>' +
+    (imgs.length ? '<button class="fprev" data-act="savefile" aria-label="In Fotos sichern">' + imgs.slice(0, 2).map(x => '<img alt="" src="' + x.x + '">').join('') + '</button>' : '') +
+    (a.f.length ? '<button class="btnW load" id="saveBtn" data-act="savefile"><span>LÄDT</span></button>' : '') +
+    a.t.map((x, i) => '<div class="box"><div class="k">' + esc(x.l) + '</div><div class="ctext">' + esc(x.t) + '</div><button class="btnC" data-act="copytext" data-i="' + i + '">' + esc(x.l) + ' KOPIEREN</button></div>').join('') +
+    (p.detail ? '<div class="box"><div class="k">DETAILS</div><div class="ctext" style="margin-bottom:0;color:var(--sub)">' + esc(p.detail) + '</div></div>' : '') +
+    '<button class="btnC" data-act="togglepost">' + (p.done ? 'WIEDER OFFEN' : 'ALS ERLEDIGT MARKIEREN') + '</button><button class="btnT" data-act="editpost">BEARBEITEN</button><button class="btnT" data-act="close">SCHLIESSEN</button>');
+  $('sheet').scrollTop = 0;
+  if (a.f.length) prepFiles(p.id);
+}
+async function prepFiles(id) {
+  const btn = () => (SEL && SEL.id === id ? $('saveBtn') : null);
+  const set = (t, pct) => { const b = btn(); if (!b) return; b.classList.toggle('load', pct !== null); if (pct !== null) b.style.setProperty('--p', pct + '%'); b.innerHTML = '<span>' + t + '</span>'; };
+  try { await fetchFiles(id, n => set('LÄDT ' + n + ' %', n)); set('IN FOTOS SICHERN', null); }
+  catch (e) { const b = btn(); if (b) { set('NOCHMAL LADEN', 0); b.dataset.retry = '1'; } }
+}
+function saveFiles() {   // muss direkt aus dem Tippen kommen, sonst öffnet iOS das Teilen-Menü nicht
+  const id = SEL.id, list = READY[id], b = $('saveBtn');
+  if (!list) { if (b && b.dataset.retry) { b.dataset.retry = ''; prepFiles(id); } else toast('LÄDT NOCH', false); return; }
+  haptic();
+  const dl = () => list.forEach(f => { const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); });
+  if (navigator.canShare && navigator.canShare({ files: list })) navigator.share({ files: list }).catch(e => { if (e.name !== 'AbortError') toast('NICHT GEKLAPPT, NOCHMAL TIPPEN', false); });
+  else dl();
+}
+function copyText(i) {
+  const x = FILES[SEL.id].t[i];
+  navigator.clipboard.writeText(x.t).then(() => { haptic('success'); toast('KOPIERT'); }, () => toast('NICHT KOPIERT', false));
+}
+
+function postSheet(id, edit) {
+  if (id && !edit && FILES[id]) { const q = PLAN.find(x => x.id === id); if (q) return fileSheet(q); }
   const p = id ? PLAN.find(x => x.id === id) : { id: '', date: today(), time: '', kind: 'brand', title: '', detail: '', cta: '', repeat: '', done: false };
   if (!p) return; haptic(); SEL = { kind: p.kind, id: p.id, done: p.done };
   const kinds = [['todo', 'AUFGABE'], ['event', 'EVENT'], ['brand', 'BRAND'], ['door', 'TÜRCHEN']];
@@ -550,7 +631,7 @@ function doKasse() {
 }
 async function planCall(fn, ...a) {
   try { await api(fn, ...a); ONLINE = true; } catch (e) { toast(e.server ? e.message : 'NICHT GESPEICHERT, KEINE VERBINDUNG', false); haptic('error'); }
-  try { PLAN = await api('getPlan'); store.set('hqPlan', PLAN); } catch (e) {}
+  try { setPlan(await api('getPlan')); store.set('hqPlan', PLAN); } catch (e) {}
   render();
 }
 function savePost() {
@@ -596,6 +677,9 @@ document.addEventListener('click', e => {
   if (a === 'undo') return doUndo(el.dataset.id);
   if (a === 'late') return doLate(el.dataset.id);
   if (a === 'plus' || a === 'minus') { SEL.plus = Math.max(0, Math.min(20, SEL.plus + (a === 'plus' ? 1 : -1))); $('plusV').textContent = SEL.plus; $('inBtn').textContent = inLabel(); return haptic(); }
+  if (a === 'savefile') return saveFiles();
+  if (a === 'copytext') return copyText(Number(el.dataset.i));
+  if (a === 'editpost') return postSheet(SEL.id, true);
   if (a === 'newpost') return postSheet('');
   if (a === 'savepost') return savePost();
   if (a === 'togglepost') { const id = SEL.id; closeSheet(); return toggleDone(id); }
