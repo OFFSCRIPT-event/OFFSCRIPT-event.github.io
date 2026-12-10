@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Du bist eingeladen: OFFSCRIPT Christmas Night</title>
+</head>
+<body style="margin:0;padding:0;background:#0b1a12;">
+<!-- Vorschauzeile im Posteingang -->
+<div style="display:none;max-height:0;overflow:hidden;color:#0b1a12;">Fr 25.12. · Lewis Bar Club · DJ CEYA &amp; CHANIKO. Online günstiger als an der Abendkasse.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0b1a12;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#10241a;border-radius:18px;overflow:hidden;">
+
+<tr><td>
+<a href="https://www.eventbrite.de/e/offscript-christmas-night-tickets-2004549462403?aff=email"><img src="https://offscript-event.github.io/mail/n3/keyvisual.jpg" width="560" alt="OFFSCRIPT Christmas Night · Fr 25.12. · Lewis Bar Club" style="display:block;width:100%;max-width:560px;height:auto;border:0;"></a>
+</td></tr>
+
+<tr><td style="padding:34px 32px 6px;font-family:Helvetica,Arial,sans-serif;color:#f6efe3;">
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:3px;color:#d6b46a;font-weight:bold;">DU BIST EINGELADEN</p>
+<h1 style="margin:0 0 20px;font-family:Impact,'Arial Narrow Bold',Helvetica,sans-serif;font-size:40px;line-height:1.05;font-weight:normal;letter-spacing:1px;color:#ffffff;">CHRISTMAS NIGHT</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Hey,</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">du stehst auf unserer Liste, deshalb erfährst du es hier direkt: Am <strong>25. Dezember</strong> übernimmt OFFSCRIPT den Lewis Bar Club.</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Das Weihnachtsessen ist vorbei, die Familie ist versorgt, und dann gehört die Nacht uns: Hip-Hop und R&amp;B, die Songs, bei denen du jede Zeile mitsingst. An den Decks stehen <strong>DJ CEYA &amp; CHANIKO</strong>.</p>
+</td></tr>
+
+<tr><td style="padding:8px 32px 4px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #2c4a38;border-bottom:1px solid #2c4a38;font-family:'Courier New',Courier,monospace;font-weight:bold;font-size:13px;color:#f6efe3;">
+<tr><td style="padding:12px 0 4px;color:#d6b46a;width:90px;">WANN</td><td style="padding:12px 0 4px;">Fr 25.12. · 22:00–04:00</td></tr>
+<tr><td style="padding:4px 0;color:#d6b46a;">WO</td><td style="padding:4px 0;">Lewis Bar Club · Rumfordstraße 2 · München</td></tr>
+<tr><td style="padding:4px 0 12px;color:#d6b46a;">MUSIK</td><td style="padding:4px 0 12px;">Hip-Hop · R&amp;B</td></tr>
+</table>
+</td></tr>
+
+<tr><td style="padding:22px 32px 6px;font-family:Helvetica,Arial,sans-serif;color:#f6efe3;">
+<p style="margin:0 0 22px;font-size:16px;line-height:1.6;">Online ist dein Ticket <strong>günstiger als an der Abendkasse</strong>. Den Online-Verkauf gibt es nur bis <strong>Heiligabend, 18 Uhr</strong>.</p>
+</td></tr>
+
+<tr><td align="center" style="padding:0 32px 30px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="center" bgcolor="#b3121f" style="border-radius:999px;">
+<a href="https://www.eventbrite.de/e/offscript-christmas-night-tickets-2004549462403?aff=email" style="display:inline-block;padding:16px 38px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;letter-spacing:2px;color:#ffffff;text-decoration:none;border-radius:999px;">TICKET HOLEN</a>
+</td></tr></table>
+</td></tr>
+
+<tr><td style="padding:0 32px 30px;font-family:Helvetica,Arial,sans-serif;color:#cfd8d2;">
+<p style="margin:0 0 6px;font-size:14px;line-height:1.6;">Bring deine Leute mit. Alles Neue (Termine, Gästeliste, Aktionen) gibt es zuerst in unserer WhatsApp-Community:</p>
+<p style="margin:0;font-size:14px;line-height:1.6;"><a href="https://chat.whatsapp.com/BBHPTMa2ABp7cw8rHR87g4" style="color:#d6b46a;font-weight:bold;">Der Community beitreten</a></p>
+</td></tr>
+
+<tr><td style="padding:22px 32px;background:#0d1d15;font-family:Helvetica,Arial,sans-serif;color:#8fa496;font-size:12px;line-height:1.6;">
+<p style="margin:0 0 6px;color:#f6efe3;font-weight:bold;letter-spacing:2px;">NO SCRIPT. NO RULES. NO SILENT NIGHT. ❤️‍🔥</p>
+<p style="margin:0 0 6px;">OFFSCRIPT · Instagram &amp; TikTok <a href="https://www.instagram.com/offscript_event/" style="color:#8fa496;">@offscript_event</a> · <a href="https://offscript-event.github.io" style="color:#8fa496;">offscript-event.github.io</a></p>
+<p style="margin:0;">Du bekommst diese Mail, weil du dich bei OFFSCRIPT eingetragen und Infos per Mail zugestimmt hast. Keine Mails mehr? <a href="{{ unsubscribe }}" style="color:#8fa496;">Hier abmelden</a>. Kontakt: wuroagency@gmail.com · Einlass ab 18 Jahren.</p>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
