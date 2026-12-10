@@ -20,7 +20,7 @@
 <tr><td style="padding:34px 32px 6px;font-family:Helvetica,Arial,sans-serif;color:#f6efe3;">
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:3px;color:#d6b46a;font-weight:bold;">FÜR UNSERE LEUTE ZUERST</p>
 <h1 style="margin:0 0 20px;font-family:Impact,'Arial Narrow Bold',Helvetica,sans-serif;font-size:40px;line-height:1.05;font-weight:normal;letter-spacing:1px;color:#ffffff;">CHRISTMAS NIGHT</h1>
-<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Hey,</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Hey {{ contact.VORNAME | default : "du" }},</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">du bist Teil von OFFSCRIPT, deshalb hörst du es von uns direkt: Am <strong>25. Dezember</strong> feiern wir Weihnachten auf unsere Art.</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Das Essen ist gegessen, die Familie ist versorgt. Danach treffen sich alle, die keine stille Nacht wollen: Hip-Hop und R&amp;B bis 4 Uhr, die Songs, bei denen jede Zeile sitzt. An den Decks: <strong>DJ CEYA &amp; CHANIKO</strong>.</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Schreib deiner Crew. Zusammen ist die Nacht besser.</p>
