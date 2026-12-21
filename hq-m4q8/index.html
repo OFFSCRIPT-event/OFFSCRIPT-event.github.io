@@ -314,7 +314,7 @@ async function refresh(full) {
     if (full || !NIGHTS.length) { NIGHTS = await api('getNights'); render(); }
     setNight();
     if (ROLE === 'admin' && (full || TAB !== 'tuer')) { setPlan(await api('getPlan')); render(); }
-    if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); if (PHOTOS.pending && PHOTOS.pending !== PEEK.n) { const l = await api('listPhotos'); PEEK = { n: PHOTOS.pending, src: l.slice(0, 3).map(x => x.src) }; } } catch (e) {} }
+    if (ROLE === 'admin') { try { PHOTOS = await api('photoCount'); store.set('hqPhotos', PHOTOS); if (PHOTOS.pending && PHOTOS.pending !== PEEK.n) { const l = await api('listMedia').catch(() => api('listPhotos')); PEEK = { n: PHOTOS.pending, src: l.slice(0, 3).map(x => x.src) }; } } catch (e) {} }
     await flush();
     DOOR = await api('getState', NIGHT);
     if (VIEW && VIEW !== NIGHT) { const v = VIEW, r = await api('getState', v); if (v === VIEW) VDOOR = r; }
@@ -714,10 +714,10 @@ function guestForm() {
 async function reviewSheet() {
   haptic(); openSheet('<div class="D" style="font-size:30px">UNSCRIPTED</div><div class="empty">Lädt …</div>');
   let list = [];
-  try { list = await api('listPhotos'); } catch (e) { $('sheet').innerHTML = '<div class="grip"></div><div class="empty">Keine Verbindung</div><button class="btnT" data-act="close">SCHLIESSEN</button>'; return; }
+  try { list = await api('listMedia').catch(() => api('listPhotos')); } catch (e) { $('sheet').innerHTML = '<div class="grip"></div><div class="empty">Keine Verbindung</div><button class="btnT" data-act="close">SCHLIESSEN</button>'; return; }
   if (!$('scrim').classList.contains('on')) return;
   $('sheet').innerHTML = '<div class="grip"></div><div class="D" style="font-size:30px">UNSCRIPTED</div>' +
-    (list.length ? '<div class="hint">Freigeben = sofort in der Galerie. Löschen = weg.</div>' + (list.length > 1 ? '<button class="btnAll" data-act="allok">' + ic('check', 2.8) + 'ALLE ' + list.length + ' FREIGEBEN</button>' : '') + '<div class="rv">' + list.map(x => '<figure data-fig="' + esc(x.id) + '"><img alt="" src="' + esc(x.src) + '"><div class="acts"><button class="no" data-rv="' + esc(x.id) + '" data-ok="0">LÖSCHEN</button><button class="ok" data-rv="' + esc(x.id) + '" data-ok="1">FREIGEBEN</button></div></figure>').join('') + '</div>'
+    (list.length ? '<div class="hint">Freigeben = sofort in der Galerie. Löschen = weg.</div>' + (list.length > 1 ? '<button class="btnAll" data-act="allok">' + ic('check', 2.8) + 'ALLE ' + list.length + ' FREIGEBEN</button>' : '') + '<div class="rv">' + list.map(x => '<figure data-fig="' + esc(x.id) + '">' + (x.v ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" style="position:relative;display:block"><img alt="" src="' + esc(x.src) + '"><span style="position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;letter-spacing:.12em">▶ VIDEO</span></a>' : '<img alt="" src="' + esc(x.src) + '">') + '<div class="acts"><button class="no" data-rv="' + esc(x.id) + '" data-ok="0">LÖSCHEN</button><button class="ok" data-rv="' + esc(x.id) + '" data-ok="1">FREIGEBEN</button></div></figure>').join('') + '</div>'
       : ebox('check', 'Keine neuen Fotos.<br>Alles geprüft.')) + '<button class="btnT" data-act="close">FERTIG</button>';
 }
 function reviewOne(id, ok) {
