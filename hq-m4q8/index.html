@@ -200,6 +200,12 @@
   .fprev { position:relative; display:flex; justify-content:center; gap:10px; width:100%; padding:14px; border:0; border-radius:20px; background:rgba(0,0,0,.35); }
   .fprev img { max-height:38vh; max-width:calc(50% - 5px); border-radius:14px; display:block; box-shadow:0 12px 30px rgba(0,0,0,.5); }
   .fprev img:only-of-type { max-width:100%; }
+  .flist { display:flex; flex-direction:column; gap:8px; }
+  .frow { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 14px; border-radius:14px; background:rgba(255,255,255,.05); }
+  .frow span { flex:1; min-width:0; font-size:12px; color:#e5e5ea; overflow-wrap:anywhere; }
+  .frow small { display:block; margin-top:2px; font-size:10px; color:var(--sub); letter-spacing:.08em; }
+  .fdoc { flex:none; min-height:40px; padding:0 14px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:transparent; color:#fff; font-family:var(--D); font-size:15px; }
+  .fdoc:disabled { opacity:.35; }
   .btnW.load { position:relative; overflow:hidden; opacity:1 !important; background:rgba(255,255,255,.1); color:#fff; box-shadow:none; }
   .btnW.load::before { content:""; position:absolute; inset:0; width:var(--p,0%); background:rgba(255,255,255,.2); transition:width .2s linear; }
   .btnW.load span { position:relative; }
@@ -665,6 +671,7 @@ function fileSheet(p) {
   openSheet('<div><div class="D" style="font-size:28px">' + esc(p.title) + '</div><div class="meta" style="font-size:10px;margin-top:6px"><span class="pip p-' + esc(p.kind) + '"></span>' + [isLate(p) ? '<span class="od">ÜBERFÄLLIG</span>' : '', KIND[p.kind] || 'POST', p.date ? wd(p.date) + ' ' + dd(p.date) + '.' : 'OHNE DATUM', esc(p.time), esc(p.repeat), esc(p.cta)].filter(Boolean).join(' · ') + '</div></div>' +
     (imgs.length ? '<button class="fprev" data-act="savefile" aria-label="In Fotos sichern">' + imgs.slice(0, 2).map(x => '<img alt="" src="' + x.x + '">').join('') + '</button>' : '') +
     (a.f.length ? '<button class="btnW load" id="saveBtn" data-act="savefile"><span>LÄDT</span></button>' : '') +
+    (a.f.length ? '<div class="flist">' + a.f.map((x, i) => '<div class="frow"><span>' + esc(x.n) + '<small>' + (x.s / 1048576).toFixed(x.s < 10485760 ? 1 : 0) + ' MB</small></span><button class="fdoc" data-act="savedoc" data-i="' + i + '" disabled>IN DATEIEN</button></div>').join('') + '</div>' : '') +
     a.t.map((x, i) => '<div class="box"><div class="k">' + esc(x.l) + '</div><div class="ctext">' + esc(x.t) + '</div><button class="btnC" data-act="copytext" data-i="' + i + '">' + esc(x.l) + ' KOPIEREN</button></div>').join('') +
     (p.detail ? '<div class="box"><div class="k">DETAILS</div><div class="ctext" style="margin-bottom:0;color:' + (a.f.length || a.t.length ? 'var(--sub)' : '#e5e5ea') + '">' + esc(p.detail) + '</div></div>' : '') +
     '<button class="' + (a.f.length || p.done ? 'btnC' : 'btnW') + '" data-act="togglepost">' + (p.done ? 'WIEDER OFFEN' : a.f.length ? 'ALS ERLEDIGT MARKIEREN' : 'ERLEDIGT') + '</button><div class="two"><button class="btnT" data-act="editpost">BEARBEITEN</button><button class="btnT" data-act="close">SCHLIESSEN</button></div>');
@@ -674,7 +681,7 @@ function fileSheet(p) {
 async function prepFiles(id) {
   const btn = () => (SEL && SEL.id === id ? $('saveBtn') : null);
   const set = (t, pct) => { const b = btn(); if (!b) return; b.classList.toggle('load', pct !== null); if (pct !== null) b.style.setProperty('--p', pct + '%'); b.innerHTML = '<span>' + t + '</span>'; };
-  try { await fetchFiles(id, n => set('LÄDT ' + n + ' %', n)); set('IN FOTOS SICHERN', null); }
+  try { await fetchFiles(id, n => set('LÄDT ' + n + ' %', n)); set('IN FOTOS SICHERN', null); if (SEL && SEL.id === id) document.querySelectorAll('.fdoc').forEach(b => { b.disabled = false; }); }
   catch (e) { const b = btn(); if (b) { set('NOCHMAL LADEN', 0); b.dataset.retry = '1'; } }
 }
 function saveFiles() {   // muss direkt aus dem Tippen kommen, sonst öffnet iOS das Teilen-Menü nicht
@@ -684,6 +691,13 @@ function saveFiles() {   // muss direkt aus dem Tippen kommen, sonst öffnet iOS
   const dl = () => list.forEach(f => { const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); });
   if (navigator.canShare && navigator.canShare({ files: list })) navigator.share({ files: list }).catch(e => { if (e.name !== 'AbortError') toast('NICHT GEKLAPPT, NOCHMAL TIPPEN', false); });
   else dl();
+}
+function saveDoc(i) {   // eine Datei einzeln als Dokument (Teilen-Menü: „In Dateien sichern“), direkt aus dem Tippen
+  const list = READY[SEL.id]; if (!list) return toast('LÄDT NOCH', false);
+  const f = list[i]; haptic();
+  const doc = new File([f], f.name, { type: 'application/octet-stream' });
+  if (navigator.canShare && navigator.canShare({ files: [doc] })) return navigator.share({ files: [doc] }).catch(e => { if (e.name !== 'AbortError') toast('NICHT GEKLAPPT, NOCHMAL TIPPEN', false); });
+  const l = document.createElement('a'); l.href = URL.createObjectURL(doc); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
 }
 function copyText(i) {
   const x = FILES[SEL.id].t[i];
@@ -809,6 +823,7 @@ document.addEventListener('click', e => {
   if (a === 'late') return doLate(el.dataset.id);
   if (a === 'plus' || a === 'minus') { SEL.plus = Math.max(0, Math.min(20, SEL.plus + (a === 'plus' ? 1 : -1))); $('plusV').textContent = SEL.plus; $('inBtn').textContent = inLabel(); return haptic(); }
   if (a === 'savefile') return saveFiles();
+  if (a === 'savedoc') return saveDoc(+el.dataset.i);
   if (a === 'copytext') return copyText(Number(el.dataset.i));
   if (a === 'editpost') return postSheet(SEL.id, true);
   if (a === 'newpost') return postSheet('');
